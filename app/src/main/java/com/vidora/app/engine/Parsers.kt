@@ -29,8 +29,15 @@ object Parsers {
         return out
     }
 
+    /** The link is a feed, channel or playlist page rather than one video. */
+    class NotSingleVideo : Exception("This page is a list of videos, not one video")
+
     fun parseInfo(json: String, requestedUrl: String): MediaInfo {
         val j = JSONObject(json)
+        val type = j.optString("_type")
+        if (type == "playlist" || type == "multi_video" ||
+            (j.has("entries") && !j.has("formats") && !j.has("url"))
+        ) throw NotSingleVideo()
         val duration = j.optDouble("duration", 0.0).toLong()
         val formats = j.optJSONArray("formats") ?: JSONArray()
 

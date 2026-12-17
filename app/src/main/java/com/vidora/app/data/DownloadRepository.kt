@@ -44,10 +44,14 @@ class DownloadRepository(private val context: Context) {
         save(_tasks.value)
     }
 
-    fun enqueue(url: String, title: String, thumbnail: String, kind: MediaKind, quality: Int?): DownloadTask {
+    fun enqueue(
+        url: String, title: String, thumbnail: String, kind: MediaKind, quality: Int?,
+        referer: String? = null, userAgent: String? = null, useCookies: Boolean = false, outName: String? = null,
+    ): DownloadTask {
         val task = DownloadTask(
             id = UUID.randomUUID().toString(), url = url, title = title,
             thumbnail = thumbnail, kind = kind, quality = quality,
+            referer = referer, userAgent = userAgent, useCookies = useCookies, outName = outName,
         )
         mutate { listOf(task) + it }
         return task

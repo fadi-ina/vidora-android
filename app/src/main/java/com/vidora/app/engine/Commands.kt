@@ -21,15 +21,43 @@ object Commands {
         ).joinToString("/")
     }
 
+    /** Extra request settings, used for downloads started from the in-app browser. */
+    data class Extras(
+        val cookiesPath: String? = null,
+        val referer: String? = null,
+        val userAgent: String? = null,
+        /** Fixed file name (no extension); default is the video's title. */
+        val outName: String? = null,
+    )
+
+    fun extraArgs(e: Extras): List<Pair<String, String?>> = buildList {
+        e.cookiesPath?.let { add("--cookies" to it) }
+        e.referer?.let { add("--add-header" to "Referer:$it") }
+        e.userAgent?.let { add("--user-agent" to it) }
+    }
+
+    /** A file name that is valid on Android and safe inside a yt-dlp template. */
+    fun safeFileName(name: String): String {
+        val cleaned = name.replace(Regex("""[\\/:*?"<>|\u0000-\u001f]"""), " ")
+            .replace(Regex("\\s+"), " ").trim().take(100).trim()
+        return cleaned.ifEmpty { "video" }.replace("%", "%%")
+    }
+
     /** Full option list (without the URL) for a download into [outDir]. */
-    fun downloadArgs(kind: MediaKind, quality: Int?, outDir: String): List<Pair<String, String?>> {
+    fun downloadArgs(
+        kind: MediaKind,
+        quality: Int?,
+        outDir: String,
+        extras: Extras = Extras(),
+    ): List<Pair<String, String?>> {
+        val name = extras.outName?.let { safeFileName(it) } ?: "%(title).100B"
         val common = listOf(
             "--no-playlist" to null,
             "--no-mtime" to null,
             "--windows-filenames" to null,
             "--no-part" to null,
-            "-o" to "$outDir/%(title).100B.%(ext)s",
-        )
+            "-o" to "$outDir/$name.%(ext)s",
+        ) + extraArgs(extras)
         val specific = when (kind) {
             MediaKind.VIDEO -> listOf(
                 "-f" to videoFormat(quality),

@@ -13,6 +13,8 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.cash.paparazzi.detectEnvironment
 import com.vidora.app.SearchState
+import com.vidora.app.browser.AdBlocker
+import com.vidora.app.browser.DetectedMedia
 import com.vidora.app.data.DownloadTask
 import com.vidora.app.data.Status
 import com.vidora.app.engine.Engine
@@ -85,6 +87,31 @@ class ScreenshotTest {
     }
 
     @Test fun settings() = shot {
-        SettingsScreen(Engine.State.Ready("2026.12.12"), updating = false, onUpdate = {})
+        SettingsScreen(
+            SettingsState(
+                Engine.State.Ready("2026.12.12"), engineUpdating = false, adBlock = true,
+                adList = AdBlocker.Info(90_754, 0), adListUpdating = false, browserLogin = true, clipboard = true,
+            ),
+            {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test fun foundOnPage() = shot {
+        Column(Modifier.padding(20.dp)) {
+            DetectedSection(
+                "Found on this page",
+                listOf(
+                    DetectedMedia("https://video.xx.fbcdn.net/v/t42/123_n.mp4?oh=1", "MP4 video", "https://m.facebook.com/watch", "Funny cats"),
+                    DetectedMedia("https://cdn.site.com/live/index.m3u8", "Stream (HLS)", "https://site.com", "Live"),
+                ),
+            ) { _, _, _, _ -> }
+        }
+    }
+
+    @Test fun homeWithCopiedLink() = shot {
+        HomeScreen(
+            SearchState.Idle, Engine.State.Ready("2026.12.12"), {}, {}, {}, {},
+            clipLink = "https://www.instagram.com/reel/C9xYz12AbC/",
+        )
     }
 }

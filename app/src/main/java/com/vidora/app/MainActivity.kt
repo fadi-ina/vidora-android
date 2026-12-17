@@ -1,6 +1,7 @@
 package com.vidora.app
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -11,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,14 +33,24 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vidora.app.ui.BrowserFullscreen
 import com.vidora.app.ui.BrowserScreen
+import com.vidora.app.ui.SettingsState
 import com.vidora.app.ui.DownloadSheet
 import com.vidora.app.ui.DownloadsScreen
 import com.vidora.app.ui.HomeScreen
@@ -84,63 +96,89 @@ private fun AppRoot(vm: MainViewModel) {
     val updating by vm.engineUpdating.collectAsStateWithLifecycle()
     val downloads by vm.downloads.collectAsStateWithLifecycle()
     val browserUrl by vm.browserUrl.collectAsStateWithLifecycle()
+    val adBlock by vm.adBlock.collectAsStateWithLifecycle()
+    val adList by vm.adListInfo.collectAsStateWithLifecycle()
+    val adListUpdating by vm.adListUpdating.collectAsStateWithLifecycle()
+    val browserLogin by vm.browserLogin.collectAsStateWithLifecycle()
+    val clipboardDetect by vm.clipboardDetect.collectAsStateWithLifecycle()
+    val clipLink by vm.clipLink.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    val browser = rememberBrowser()
+    val browser = rememberBrowser(onFileDownload = vm::fileDownload)
+    val clipboard = LocalClipboardManager.current
+    val focused = LocalWindowInfo.current.isWindowFocused
 
     AskPermissions()
-
     LaunchedEffect(Unit) { vm.messages.collect { snackbar.showSnackbar(it) } }
+    // Clipboard can only be read while the window has focus (Android 10+).
+    LaunchedEffect(focused) {
+        if (focused) vm.onClipboard(runCatching { clipboard.getText()?.text }.getOrNull())
+    }
+    FullscreenSystemBars(browser.customView != null)
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = tab == Tab.HOME, onClick = { vm.selectTab(Tab.HOME) },
-                    icon = { Icon(Icons.Filled.Home, null) }, label = { Text("Home") },
-                )
-                NavigationBarItem(
-                    selected = tab == Tab.BROWSER, onClick = { vm.selectTab(Tab.BROWSER) },
-                    icon = { Icon(Icons.Filled.Language, null) }, label = { Text("Browser") },
-                )
-                NavigationBarItem(
-                    selected = tab == Tab.DOWNLOADS, onClick = { vm.selectTab(Tab.DOWNLOADS) },
-                    icon = {
-                        val active = downloads.count { it.isActive }
-                        BadgedBox(badge = { if (active > 0) Badge { Text("$active") } }) {
-                            Icon(Icons.Filled.Download, null)
-                        }
-                    },
-                    label = { Text("Downloads") },
-                )
-                NavigationBarItem(
-                    selected = tab == Tab.SETTINGS, onClick = { vm.selectTab(Tab.SETTINGS) },
-                    icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("Settings") },
-                )
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            contentWindowInsets = WindowInsets(0),
+            snackbarHost = { SnackbarHost(snackbar) },
+            bottomBar = {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = tab == Tab.HOME, onClick = { vm.selectTab(Tab.HOME) },
+                        icon = { Icon(Icons.Filled.Home, null) }, label = { Text("Home") },
+                    )
+                    NavigationBarItem(
+                        selected = tab == Tab.BROWSER, onClick = { vm.selectTab(Tab.BROWSER) },
+                        icon = { Icon(Icons.Filled.Language, null) }, label = { Text("Browser") },
+                    )
+                    NavigationBarItem(
+                        selected = tab == Tab.DOWNLOADS, onClick = { vm.selectTab(Tab.DOWNLOADS) },
+                        icon = {
+                            val active = downloads.count { it.isActive }
+                            BadgedBox(badge = { if (active > 0) Badge { Text("$active") } }) {
+                                Icon(Icons.Filled.Download, null)
+                            }
+                        },
+                        label = { Text("Downloads") },
+                    )
+                    NavigationBarItem(
+                        selected = tab == Tab.SETTINGS, onClick = { vm.selectTab(Tab.SETTINGS) },
+                        icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("Settings") },
+                    )
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.background,
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                when (tab) {
+                    Tab.HOME -> HomeScreen(
+                        state = search, engine = engine,
+                        onSubmit = vm::submit, onClear = vm::clearSearch,
+                        onOpenSite = vm::openInBrowser,
+                        onDownload = { vm.openSheet(it.url, it.title, it.thumbnail) },
+                        clipLink = clipLink, onUseClip = vm::useClip, onDismissClip = vm::dismissClip,
+                    )
+                    Tab.BROWSER -> BrowserScreen(
+                        holder = browser, adBlock = adBlock, requestedUrl = browserUrl,
+                        onRequestConsumed = vm::browserUrlConsumed,
+                        onToggleAdBlock = vm::setAdBlock,
+                        onDownload = { url, title, ua, media -> vm.openSheetFromBrowser(url, title, ua, media) },
+                    )
+                    Tab.DOWNLOADS -> DownloadsScreen(
+                        tasks = downloads, onCancel = vm::cancel, onRetry = vm::retry,
+                        onRemove = vm::remove, onClearFinished = vm::clearFinished,
+                    )
+                    Tab.SETTINGS -> SettingsScreen(
+                        s = SettingsState(engine, updating, adBlock, adList, adListUpdating, browserLogin, clipboardDetect),
+                        onUpdateEngine = vm::updateEngine,
+                        onAdBlock = vm::setAdBlock,
+                        onUpdateAdList = vm::updateAdList,
+                        onBrowserLogin = vm::setBrowserLogin,
+                        onClipboard = vm::setClipboardDetect,
+                    )
+                }
             }
-        },
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when (tab) {
-                Tab.HOME -> HomeScreen(
-                    state = search, engine = engine,
-                    onSubmit = vm::submit, onClear = vm::clearSearch,
-                    onOpenSite = vm::openInBrowser,
-                    onDownload = { vm.openSheet(it.url, it.title, it.thumbnail) },
-                )
-                Tab.BROWSER -> BrowserScreen(
-                    holder = browser, requestedUrl = browserUrl,
-                    onRequestConsumed = vm::browserUrlConsumed,
-                    onDownload = { vm.openSheet(it) },
-                )
-                Tab.DOWNLOADS -> DownloadsScreen(
-                    tasks = downloads, onCancel = vm::cancel, onRetry = vm::retry,
-                    onRemove = vm::remove, onClearFinished = vm::clearFinished,
-                )
-                Tab.SETTINGS -> SettingsScreen(engine = engine, updating = updating, onUpdate = vm::updateEngine)
-            }
+        }
+        if (browser.customView != null) {
+            Box(Modifier.fillMaxSize().background(Color.Black)) { BrowserFullscreen(browser) }
         }
     }
 
@@ -148,9 +186,25 @@ private fun AppRoot(vm: MainViewModel) {
         state = sheet,
         onDismiss = vm::closeSheet,
         onDownload = vm::download,
-        onRetry = { vm.openSheet(it) },
+        onDownloadDetected = vm::downloadDetected,
+        onRetry = vm::retrySheet,
         onWatch = vm::openInBrowser,
     )
+}
+
+/** Hides the status and navigation bars while a browser video is full screen. */
+@Composable
+private fun FullscreenSystemBars(fullscreen: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(fullscreen) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        if (fullscreen) {
+            controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller?.hide(WindowInsetsCompat.Type.systemBars())
+        } else controller?.show(WindowInsetsCompat.Type.systemBars())
+        onDispose { }
+    }
 }
 
 @Composable

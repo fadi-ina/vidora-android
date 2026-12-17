@@ -15,6 +15,8 @@ import androidx.core.content.ContextCompat
 import com.vidora.app.MainActivity
 import com.vidora.app.R
 import com.vidora.app.VidoraApp
+import com.vidora.app.browser.CookieExport
+import com.vidora.app.engine.Commands
 import com.vidora.app.engine.Engine
 import com.yausername.youtubedl_android.YoutubeDL
 import kotlinx.coroutines.CancellationException
@@ -106,10 +108,16 @@ class DownloadService : Service() {
 
     private suspend fun runTask(task: DownloadTask) {
         val workDir = File(cacheDir, "dl/${task.id}")
+        val cookies = if (task.useCookies && VidoraApp.prefs(this).browserLogin.value)
+            CookieExport.write(this, task.id, listOfNotNull(task.referer, task.url)) else null
         try {
+            val extras = Commands.Extras(
+                cookiesPath = cookies?.absolutePath, referer = task.referer,
+                userAgent = task.userAgent, outName = task.outName,
+            )
             val file = Engine.download(
                 context = this, processId = task.id, url = task.url,
-                kind = task.kind, quality = task.quality, workDir = workDir,
+                kind = task.kind, quality = task.quality, workDir = workDir, extras = extras,
             ) { p, eta, line ->
                 if (repo.get(task.id)?.status == Status.CANCELED) Engine.cancel(task.id)
                 val converting = line.contains("[ExtractAudio]") || line.contains("[Merger]") ||
@@ -139,15 +147,15 @@ class DownloadService : Service() {
             }
         } finally {
             workDir.deleteRecursively()
+            cookies?.delete()
         }
     }
 
     private fun friendlyError(t: Throwable): String {
-        val msg = t.message ?: return "Download failed"
-        val line = msg.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("ERROR:") }
-            ?: msg.lineSequence().firstOrNull { it.isNotBlank() } ?: msg
-        val clean = line.removePrefix("ERROR:").trim()
+        val clean = Engine.shortError(t)
         return when {
+            clean.contains("login", true) || clean.contains("log in", true) ->
+                "This site needs you to be signed in. Sign in using Vidora's Browser tab, then retry."
             clean.contains("Unsupported URL", true) -> "This site or link is not supported"
             clean.contains("Private video", true) -> "This video is private"
             clean.contains("Sign in", true) -> "This video needs sign-in (age or region limited)"

@@ -62,6 +62,23 @@ class EngineLogicTest {
         assertFalse(info.isLive)
     }
 
+    @Test fun browserExtrasAddCookiesRefererAndFixedName() {
+        val args = Commands.downloadArgs(
+            MediaKind.VIDEO, null, "/out",
+            Commands.Extras(cookiesPath = "/c.txt", referer = "https://site.com/p", userAgent = "UA", outName = "My: video/100%"),
+        )
+        val m = args.toMap()
+        assertEquals("/c.txt", m["--cookies"])
+        assertEquals("Referer:https://site.com/p", m["--add-header"])
+        assertEquals("UA", m["--user-agent"])
+        assertEquals("/out/My video 100%%.%(ext)s", m["-o"])
+    }
+
+    @Test(expected = Parsers.NotSingleVideo::class)
+    fun feedPagesAreReportedAsNotOneVideo() {
+        Parsers.parseInfo("""{"_type":"playlist","title":"Home","entries":[{"id":"a"}]}""", "https://m.youtube.com/")
+    }
+
     @Test fun mp3SizeEstimate() {
         assertEquals(4_800_000L, Parsers.mp3Bytes(200, 192))
     }

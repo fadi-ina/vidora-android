@@ -94,12 +94,18 @@ object Engine {
         Parsers.parseSearch(resp.out)
     }
 
-    suspend fun info(context: Context, url: String): MediaInfo = withContext(Dispatchers.IO) {
+    suspend fun info(
+        context: Context,
+        url: String,
+        extras: Commands.Extras = Commands.Extras(),
+    ): MediaInfo = withContext(Dispatchers.IO) {
         awaitReady(context)
         val req = YoutubeDLRequest(url)
             .addOption("-J")
             .addOption("--no-playlist")
             .addOption("--no-warnings")
+            .addOption("--flat-playlist")
+        Commands.extraArgs(extras).forEach { (k, v) -> if (v == null) req.addOption(k) else req.addOption(k, v) }
         val resp = YoutubeDL.getInstance().execute(req, null, null)
         Parsers.parseInfo(resp.out, url)
     }
@@ -115,12 +121,13 @@ object Engine {
         kind: MediaKind,
         quality: Int?,
         workDir: File,
+        extras: Commands.Extras = Commands.Extras(),
         onProgress: (Float, Long, String) -> Unit,
     ): File = withContext(Dispatchers.IO) {
         awaitReady(context)
         workDir.mkdirs()
         val req = YoutubeDLRequest(url)
-        Commands.downloadArgs(kind, quality, workDir.absolutePath).forEach { (k, v) ->
+        Commands.downloadArgs(kind, quality, workDir.absolutePath, extras).forEach { (k, v) ->
             if (v == null) req.addOption(k) else req.addOption(k, v)
         }
         YoutubeDL.getInstance().execute(req, processId) { p, eta, line -> onProgress(p, eta, line) }
@@ -130,6 +137,14 @@ object Engine {
             ?.filter { wanted == null || it.extension.equals(wanted, true) }
             ?.maxByOrNull { it.length() }
             ?: throw IllegalStateException("Download finished but no file was produced")
+    }
+
+    /** First "ERROR:" line of a yt-dlp failure, shortened for display. */
+    fun shortError(t: Throwable): String {
+        val msg = t.message ?: return t.javaClass.simpleName
+        val line = msg.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("ERROR:") }
+            ?: msg.lineSequence().firstOrNull { it.isNotBlank() } ?: msg
+        return line.removePrefix("ERROR:").trim().take(200)
     }
 
     fun cancel(processId: String) {

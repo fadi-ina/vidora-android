@@ -21,6 +21,12 @@ data class DownloadTask(
     val fileName: String? = null,
     val sizeBytes: Long = 0,
     val createdAt: Long = System.currentTimeMillis(),
+    /** Set for downloads started from the in-app browser. */
+    val referer: String? = null,
+    val userAgent: String? = null,
+    val useCookies: Boolean = false,
+    /** Fixed file name for files found on a page (their own names are meaningless). */
+    val outName: String? = null,
 ) {
     val isActive get() = status == Status.QUEUED || status == Status.RUNNING || status == Status.CONVERTING
 
@@ -36,6 +42,8 @@ data class DownloadTask(
         .put("progress", progress.toDouble()).put("error", error ?: JSONObject.NULL)
         .put("contentUri", contentUri ?: JSONObject.NULL).put("fileName", fileName ?: JSONObject.NULL)
         .put("sizeBytes", sizeBytes).put("createdAt", createdAt)
+        .put("referer", referer ?: JSONObject.NULL).put("userAgent", userAgent ?: JSONObject.NULL)
+        .put("useCookies", useCookies).put("outName", outName ?: JSONObject.NULL)
 
     companion object {
         fun fromJson(o: JSONObject): DownloadTask = DownloadTask(
@@ -52,6 +60,10 @@ data class DownloadTask(
             fileName = o.optString("fileName").takeIf { !o.isNull("fileName") && it.isNotEmpty() },
             sizeBytes = o.optLong("sizeBytes", 0),
             createdAt = o.optLong("createdAt", System.currentTimeMillis()),
+            referer = o.optString("referer").takeIf { !o.isNull("referer") && it.isNotEmpty() },
+            userAgent = o.optString("userAgent").takeIf { !o.isNull("userAgent") && it.isNotEmpty() },
+            useCookies = o.optBoolean("useCookies", false),
+            outName = o.optString("outName").takeIf { !o.isNull("outName") && it.isNotEmpty() },
         )
     }
 }

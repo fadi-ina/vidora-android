@@ -92,6 +92,9 @@ fun HomeScreen(
     onClear: () -> Unit,
     onOpenSite: (String) -> Unit,
     onDownload: (SearchItem) -> Unit,
+    clipLink: String? = null,
+    onUseClip: () -> Unit = {},
+    onDismissClip: () -> Unit = {},
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
@@ -141,6 +144,8 @@ fun HomeScreen(
                 }
             }
         }
+
+        if (clipLink != null) item { ClipBanner(clipLink, onUseClip, onDismissClip) }
 
         if (engine is Engine.State.Starting) item {
             EngineBanner("Preparing the download engine… (first start takes a few seconds)")
@@ -208,6 +213,25 @@ private fun EngineBanner(text: String) {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(12.dp))
             Text(text, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun ClipBanner(url: String, onUse: () -> Unit, onDismiss: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.ContentPaste, null)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Download the link you copied?", style = MaterialTheme.typography.titleMedium)
+                Text(url, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Button(onClick = onUse) { Text("Download") }
+            IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Dismiss") }
         }
     }
 }

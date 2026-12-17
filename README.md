@@ -8,15 +8,20 @@ your chosen quality, or as **MP3** audio.
 |---|---|---|---|---|
 | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_home.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_searchResults.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_downloadOptions.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_downloads.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_settings.png) |
 
+| Copied link | Found on a web page |
+|---|---|
+| ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_homeWithCopiedLink.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_foundOnPage.png) |
+
 (Screenshots are rendered on the JVM with sample data, so thumbnails show as grey boxes.)
 
 ## Download
 Get the APK from the [`apk/`](apk/) folder:
-- [`Vidora-1.0.0-arm64-v8a.apk`](apk/Vidora-1.0.0-arm64-v8a.apk) for almost every phone made since 2017.
-- [`Vidora-1.0.0-armeabi-v7a.apk`](apk/Vidora-1.0.0-armeabi-v7a.apk) for older phones.
+- [`Vidora-1.1.0-arm64-v8a.apk`](apk/Vidora-1.1.0-arm64-v8a.apk) for almost every phone made since 2017.
+- [`Vidora-1.1.0-armeabi-v7a.apk`](apk/Vidora-1.1.0-armeabi-v7a.apk) for older phones.
 
 On GitHub, open the file and tap **Download raw file**. Then open the APK on
-the phone and allow "Install unknown apps" when asked.
+the phone and allow "Install unknown apps" when asked. Version 1.1.0 installs
+over 1.0.0 and keeps your downloads.
 
 ## Features
 - **Search**: searches YouTube in the app, with thumbnails, duration, channel and views.
@@ -25,6 +30,29 @@ the phone and allow "Install unknown apps" when asked.
 - **Share to Vidora**: in any app, tap *Share → Vidora* and the download sheet opens.
 - **In-app browser**: shortcut tiles for the main sites, with a floating
   **Download** button for the page you are on.
+  - **Finds videos on any page**: the browser notes every video file a page
+    plays (MP4, HLS/DASH streams, audio). If a site can't be read directly,
+    Download offers those files instead. Start playing the video, then tap Download.
+  - **Uses your sign-in**: if you sign in to a site (Instagram, Facebook, …) in
+    the browser, downloads from that site use your sign-in. You can turn this
+    off in Settings. YouTube downloads never use account cookies.
+  - **Download links work**: links to files (PDF, ZIP, video, …) are saved to
+    Download/Vidora, or added to the Downloads list if they are video or audio.
+  - **Full-screen video**.
+- **Ad blocker** (turn it on or off in Settings, or with the shield in the address bar):
+  - Blocks about 90,000 ad and tracker sites, using the StevenBlack list
+    (MIT licence). **Update list** in Settings downloads the newest version.
+  - Hard for pages to notice:
+    - A blocked request still gets a normal answer, never an error.
+    - The common ad scripts (adsbygoogle, Google Publisher Tag, Google
+      Analytics) get small stand-ins that act as if they loaded.
+    - Requests to the page's own site are never blocked, and nothing on the
+      page is hidden, so anti-adblock "bait" checks pass.
+  - Also stops redirect and pop-under ads, and skips video ads in YouTube's
+    player in the browser.
+  - Some sites will still detect it. Turn it off for those with the shield.
+- **Copied links**: when you open Vidora after copying a video link, it offers
+  to download it. You can turn this off in Settings.
 - **MP4** in every quality the source offers (4K/2K/1080p/720p/…), with size estimates.
 - **MP3** at 320 / 192 / 128 kbps, converted on the phone with FFmpeg.
 - **Downloads list**:
@@ -43,6 +71,7 @@ the phone and allow "Install unknown apps" when asked.
 | Engine: yt-dlp + Python + FFmpeg + QuickJS, bundled by [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) 0.18.1 | `engine/Engine.kt`, `engine/Commands.kt`, `engine/Parsers.kt` |
 | Download queue: a foreground service, with the list kept in a JSON file | `data/DownloadService.kt`, `data/DownloadRepository.kt`, `data/DownloadTask.kt` |
 | Saving to the phone's public Movies and Music folders | `data/MediaSaver.kt` |
+| Browser: ad blocking, finding videos on a page, sign-in for downloads | `browser/AdRules.kt`, `browser/AdBlocker.kt`, `browser/MediaRules.kt`, `browser/CookieFile.kt` |
 | UI: Jetpack Compose and Material 3 | `MainActivity.kt`, `MainViewModel.kt`, `ui/*` |
 
 The yt-dlp commands are in `engine/Commands.kt`. They were checked against
@@ -56,7 +85,7 @@ for the screenshot tests).
 ```bash
 echo "sdk.dir=/path/to/android-sdk" > local.properties
 ./gradlew assembleRelease            # APKs in app/build/outputs/apk/release/
-./gradlew testReleaseUnitTest        # logic tests (real yt-dlp JSON fixtures)
+./gradlew testReleaseUnitTest        # logic tests: engine, ad blocking, page videos, cookies
 ./gradlew verifyPaparazziDebug       # screenshot tests
 ```
 The build makes one APK per CPU type (about 60–70 MB each, because Python and
