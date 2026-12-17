@@ -89,6 +89,13 @@ object Commands {
         return common + specific
     }
 
+    /**
+     * Fastest YouTube lookup: a client whose formats need no JavaScript, so the slow
+     * on-phone JavaScript solver is skipped. Desktop test: all 8 heights 144p-2160p with sizes.
+     * Used only to list qualities; downloads use yt-dlp's normal clients.
+     */
+    const val YOUTUBE_NOJS_INFO = "youtube:player_client=android_sdkless;skip=hls,dash,translated_subs"
+
     /** Quicker YouTube lookup with the same quality list (measured: ~5.3 s -> ~3.7 s on desktop). */
     const val YOUTUBE_FAST_INFO = "youtube:skip=hls,dash,translated_subs;player_skip=configs"
 
@@ -110,6 +117,15 @@ object Commands {
     fun isKnownSite(url: String): Boolean {
         val h = hostOf(url)
         return KNOWN_SITES.any { h == it || h.endsWith(".$it") }
+    }
+
+    /** Video pages (not feeds), for pre-loading while the user watches in the browser. */
+    fun looksLikeSingleVideo(url: String): Boolean {
+        val u = url.lowercase()
+        return listOf(
+            "/watch?", "/shorts/", "youtu.be/", "/reel/", "/reels/", "/video/", "/videos/", "/status/",
+            "/p/", "fb.watch/", "/clip/", "/tracks/",
+        ).any { it in u } || Regex("""vimeo\.com/\d+""").containsMatchIn(u)
     }
 
     /** Qualities offered before the real list has loaded (the best one up to each height is picked). */

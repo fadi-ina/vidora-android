@@ -213,6 +213,7 @@ fun BrowserScreen(
     onRequestConsumed: () -> Unit,
     onToggleAdBlock: (Boolean) -> Unit,
     onDownload: (pageUrl: String, pageTitle: String, userAgent: String, media: List<DetectedMedia>, thumbnail: String?) -> Unit,
+    onVideoPage: (String) -> Unit = {},
 ) {
     val focus = LocalFocusManager.current
     var address by remember { mutableStateOf(holder.url) }
@@ -228,7 +229,12 @@ fun BrowserScreen(
             holder.started = true
         }
     }
-    LaunchedEffect(holder.url) { address = holder.url }
+    LaunchedEffect(holder.url) {
+        address = holder.url
+        // Wait until the page settles, then pre-load its qualities in the background.
+        kotlinx.coroutines.delay(1500)
+        if (holder.url.startsWith("http")) onVideoPage(holder.url)
+    }
 
     BackHandler(enabled = holder.canGoBack) { holder.webView.goBack() }
 

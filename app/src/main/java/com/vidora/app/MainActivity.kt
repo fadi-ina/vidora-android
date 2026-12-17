@@ -170,6 +170,7 @@ private fun AppRoot(vm: MainViewModel) {
                         onRequestConsumed = vm::browserUrlConsumed,
                         onToggleAdBlock = vm::setAdBlock,
                         onDownload = { url, title, ua, media, thumb -> vm.openSheetFromBrowser(url, title, ua, media, thumb) },
+                        onVideoPage = vm::onBrowserVideoPage,
                     )
                     Tab.DOWNLOADS -> DownloadsScreen(
                         tasks = downloads, onCancel = vm::cancel, onRetry = vm::retry,

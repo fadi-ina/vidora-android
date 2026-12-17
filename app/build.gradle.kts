@@ -15,8 +15,8 @@ android {
         applicationId = "com.vidora.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.4.0"
     }
 
     // One APK per CPU type keeps the download small (the engine ships

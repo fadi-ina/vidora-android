@@ -136,6 +136,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         searchJob = viewModelScope.launch {
             _search.value = try {
                 val items = Engine.search(ctx, query)
+                // Pre-load qualities for the top results, one at a time, in the background.
+                items.take(3).forEach { Engine.prefetch(ctx, it.url) }
                 if (items.isEmpty()) SearchState.Error("No results for \"$query\"")
                 else SearchState.Results(query, items)
             } catch (t: Throwable) {
@@ -288,6 +290,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun browserUrlConsumed() { _browserUrl.value = null }
 
+    /** The browser opened a video page on a big site: pre-load its qualities while you watch. */
+    fun onBrowserVideoPage(url: String) {
+        if (Commands.isKnownSite(url) && Commands.looksLikeSingleVideo(url)) Engine.prefetch(ctx, url)
+    }
+
     // ---------------- downloads list ----------------
 
     fun cancel(task: DownloadTask) = DownloadService.cancel(ctx, task.id)
@@ -364,6 +371,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (url == prefs.lastClipboardUrl) return
         prefs.lastClipboardUrl = url
         _clipLink.value = url
+        Engine.prefetch(ctx, url)
     }
 
     fun dismissClip() { _clipLink.value = null }

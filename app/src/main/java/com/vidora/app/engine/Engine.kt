@@ -6,7 +6,14 @@ import com.yausername.aria2c.Aria2c
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -117,36 +124,94 @@ object Engine {
         infoCache[url]?.takeIf { System.currentTimeMillis() - it.first < 30 * 60_000 }?.second
     }
 
+    internal enum class InfoMode { NO_JS, FAST, NORMAL }
+
+    /** Background scope for lookups, shared by the screen and by pre-loading. */
+    private val lookupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val inflight = HashMap<String, Deferred<MediaInfo>>()
+    /** Pre-loading runs one lookup at a time so it never slows the phone down much. */
+    private val prefetchGate = Semaphore(1)
+
+    /**
+     * Qualities and sizes for a link. A lookup already running for the same link
+     * (for example a pre-load) is shared instead of starting a second one.
+     */
     suspend fun info(
         context: Context,
         url: String,
         extras: Commands.Extras = Commands.Extras(),
         noGeneric: Boolean = false,
-    ): MediaInfo = withContext(Dispatchers.IO) {
-        cachedInfo(url)?.let { return@withContext it }
+    ): MediaInfo {
+        cachedInfo(url)?.let { return it }
+        val job = synchronized(inflight) {
+            inflight[url] ?: lookupScope.async { lookup(context.applicationContext, url, extras, noGeneric) }
+                .also { d -> inflight[url] = d; d.invokeOnCompletion { synchronized(inflight) { inflight.remove(url) } } }
+        }
+        return job.await()
+    }
+
+    /** Looks a link up in the background so the download sheet opens with sizes ready. */
+    fun prefetch(context: Context, url: String) {
+        if (cachedInfo(url) != null || synchronized(inflight) { url in inflight }) return
+        lookupScope.launch {
+            prefetchGate.withPermit {
+                if (cachedInfo(url) == null) runCatching { info(context, url) }
+            }
+        }
+    }
+
+    /** The yt-dlp request for a quality lookup (separate so tests can check the command line). */
+    internal fun infoRequest(url: String, mode: InfoMode, extras: Commands.Extras, noGeneric: Boolean): YoutubeDLRequest {
+        val req = YoutubeDLRequest(url)
+        if (mode == InfoMode.NO_JS) {
+            // The library always adds "--js-runtimes quickjs:<path>". Options are kept in
+            // insertion order, so registering --js-runtimes first and --no-js-runtimes after
+            // it makes the "no JavaScript" switch come last on the command line.
+            req.addOption("--js-runtimes", "quickjs")
+            req.addOption("--no-js-runtimes")
+        }
+        req.addOption("-J")
+            .addOption("--no-playlist")
+            .addOption("--no-warnings")
+            .addOption("--flat-playlist")
+            .withCache()
+        if (noGeneric) req.addOption("--use-extractors", "default,-generic")
+        when (mode) {
+            InfoMode.NO_JS -> req.addOption("--extractor-args", Commands.YOUTUBE_NOJS_INFO)
+            InfoMode.FAST -> req.addOption("--extractor-args", Commands.YOUTUBE_FAST_INFO)
+            InfoMode.NORMAL -> Unit
+        }
+        Commands.extraArgs(extras).forEach { (k, v) -> if (v == null) req.addOption(k) else req.addOption(k, v) }
+        return req
+    }
+
+    private suspend fun lookup(context: Context, url: String, extras: Commands.Extras, noGeneric: Boolean): MediaInfo {
         awaitReady(context)
-        fun run(fast: Boolean): MediaInfo {
-            val req = YoutubeDLRequest(url)
-                .addOption("-J")
-                .addOption("--no-playlist")
-                .addOption("--no-warnings")
-                .addOption("--flat-playlist")
-                .withCache()
-            if (noGeneric) req.addOption("--use-extractors", "default,-generic")
-            if (fast && Commands.isYouTube(url)) req.addOption("--extractor-args", Commands.YOUTUBE_FAST_INFO)
-            Commands.extraArgs(extras).forEach { (k, v) -> if (v == null) req.addOption(k) else req.addOption(k, v) }
-            return Parsers.parseInfo(YoutubeDL.getInstance().execute(req, null, null).out, url)
+        fun run(mode: InfoMode): MediaInfo {
+            val req = infoRequest(url, mode, extras, noGeneric)
+            val info = Parsers.parseInfo(YoutubeDL.getInstance().execute(req, null, null).out, url)
+            if (mode == InfoMode.NO_JS && info.videoOptions.isEmpty()) throw IllegalStateException("no formats without JavaScript")
+            return info
         }
-        val info = try {
-            run(fast = true)
-        } catch (e: Parsers.NotSingleVideo) {
-            throw e
-        } catch (t: Throwable) {
-            if (t is YoutubeDL.CanceledException || !Commands.isYouTube(url)) throw t
-            run(fast = false) // the quick settings failed: try the normal way once
+        val modes = if (Commands.isYouTube(url)) listOf(InfoMode.NO_JS, InfoMode.FAST, InfoMode.NORMAL) else listOf(InfoMode.NORMAL)
+        var last: Throwable? = null
+        for (mode in modes) {
+            try {
+                val info = run(mode)
+                synchronized(infoCache) { infoCache[url] = System.currentTimeMillis() to info }
+                return info
+            } catch (e: Parsers.NotSingleVideo) {
+                throw e
+            } catch (t: YoutubeDL.CanceledException) {
+                throw t
+            } catch (t: Throwable) {
+                last = t
+                // "Sign in", private or removed videos fail the same way in every mode.
+                val msg = t.message.orEmpty()
+                if (msg.contains("Private video", true) || msg.contains("unavailable", true)) break
+            }
         }
-        synchronized(infoCache) { infoCache[url] = System.currentTimeMillis() to info }
-        info
+        throw last ?: IllegalStateException("lookup failed")
     }
 
     /** Converts an already-downloaded media file to MP3 with yt-dlp + FFmpeg. */

@@ -16,11 +16,11 @@ your chosen quality, or as **MP3** audio.
 
 ## Download
 Get the APK from the [`apk/`](apk/) folder:
-- [`Vidora-1.3.0-arm64-v8a.apk`](apk/Vidora-1.3.0-arm64-v8a.apk) for almost every phone made since 2017.
-- [`Vidora-1.3.0-armeabi-v7a.apk`](apk/Vidora-1.3.0-armeabi-v7a.apk) for older phones.
+- [`Vidora-1.4.0-arm64-v8a.apk`](apk/Vidora-1.4.0-arm64-v8a.apk) for almost every phone made since 2017.
+- [`Vidora-1.4.0-armeabi-v7a.apk`](apk/Vidora-1.4.0-armeabi-v7a.apk) for older phones.
 
 On GitHub, open the file and tap **Download raw file**. Then open the APK on
-the phone and allow "Install unknown apps" when asked. Version 1.3.0 installs
+the phone and allow "Install unknown apps" when asked. Version 1.4.0 installs
 over any earlier version and keeps your downloads.
 
 ## Features
@@ -58,6 +58,11 @@ over any earlier version and keeps your downloads.
 - **Copied links**: when you open Vidora after copying a video link, it offers
   to download it. You can turn this off in Settings.
 - **MP4** in every quality the source offers (4K/2K/1080p/720p/…), with size estimates.
+  On YouTube, qualities and sizes are read in a mode that needs no
+  JavaScript, so the slow on-phone JavaScript step is skipped. If that fails,
+  the normal mode is used. Qualities are also **pre-loaded** for the top 3
+  search results, for a copied link, and for the video page you are watching
+  in the browser, so the sheet usually opens with sizes ready.
   The quality buttons appear **at once**. The exact list and sizes fill in
   while you look, and choosing a quality early gets the best version up to
   that height. Lookups are faster: the engine cache is kept, YouTube is read
