@@ -18,6 +18,7 @@ import com.vidora.app.VidoraApp
 import com.vidora.app.browser.CookieExport
 import com.vidora.app.engine.Commands
 import com.vidora.app.engine.Engine
+import com.vidora.app.engine.MediaKind
 import com.yausername.youtubedl_android.YoutubeDL
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -111,18 +112,20 @@ class DownloadService : Service() {
         val cookies = if (task.useCookies && VidoraApp.prefs(this).browserLogin.value)
             CookieExport.write(this, task.id, listOfNotNull(task.referer, task.url)) else null
         try {
-            val extras = Commands.Extras(
-                cookiesPath = cookies?.absolutePath, referer = task.referer,
-                userAgent = task.userAgent, outName = task.outName,
-            )
-            val file = Engine.download(
-                context = this, processId = task.id, url = task.url,
-                kind = task.kind, quality = task.quality, workDir = workDir, extras = extras,
-            ) { p, eta, line ->
-                if (repo.get(task.id)?.status == Status.CANCELED) Engine.cancel(task.id)
-                val converting = line.contains("[ExtractAudio]") || line.contains("[Merger]") ||
-                    line.contains("[VideoConvertor]") || line.contains("[Metadata]")
-                repo.updateProgress(task.id, p.coerceIn(0f, 100f), eta, converting)
+            val file = if (task.direct) runDirect(task, workDir) else {
+                val extras = Commands.Extras(
+                    cookiesPath = cookies?.absolutePath, referer = task.referer,
+                    userAgent = task.userAgent, outName = task.outName,
+                )
+                Engine.download(
+                    context = this, processId = task.id, url = task.url,
+                    kind = task.kind, quality = task.quality, workDir = workDir, extras = extras,
+                ) { p, eta, line ->
+                    if (repo.get(task.id)?.status == Status.CANCELED) Engine.cancel(task.id)
+                    val converting = line.contains("[ExtractAudio]") || line.contains("[Merger]") ||
+                        line.contains("[VideoConvertor]") || line.contains("[Metadata]")
+                    repo.updateProgress(task.id, p.coerceIn(0f, 100f), eta, converting)
+                }
             }
             if (repo.get(task.id)?.status == Status.CANCELED) return
             repo.update(task.id) { it.copy(status = Status.CONVERTING, progress = 100f) }
@@ -131,9 +134,13 @@ class DownloadService : Service() {
                 it.copy(
                     status = Status.DONE, progress = 100f, contentUri = uri.toString(),
                     fileName = file.name, sizeBytes = file.length(), error = null,
+                    // Quick downloads start before the title is known: use the real one now.
+                    title = if (it.title.isBlank() || it.title.startsWith("http")) file.nameWithoutExtension else it.title,
                 )
             }
             notifyDone(task.copy(fileName = file.name), ok = true)
+        } catch (e: DirectDownloader.Canceled) {
+            repo.update(task.id) { it.copy(status = Status.CANCELED, progress = 0f) }
         } catch (e: YoutubeDL.CanceledException) {
             repo.update(task.id) { it.copy(status = Status.CANCELED, progress = 0f) }
         } catch (e: CancellationException) {
@@ -149,6 +156,21 @@ class DownloadService : Service() {
             workDir.deleteRecursively()
             cookies?.delete()
         }
+    }
+
+    /** Plain media file from a web page: fetch it like the browser did, convert to MP3 if asked. */
+    private suspend fun runDirect(task: DownloadTask, workDir: File): File {
+        val name = Commands.safeFileName(task.outName ?: task.title).replace("%%", "%")
+        val raw = File(workDir, "src/$name.${task.ext ?: "mp4"}")
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            DirectDownloader.download(
+                task.url, task.referer, task.userAgent, raw,
+                isCanceled = { repo.get(task.id)?.status == Status.CANCELED },
+            ) { p, eta -> repo.updateProgress(task.id, p, eta, converting = false) }
+        }
+        if (task.kind == MediaKind.VIDEO) return raw
+        repo.updateProgress(task.id, 100f, -1, converting = true)
+        return Engine.convertToMp3(this, task.id, raw, File(workDir, "mp3"), task.quality ?: 192, name)
     }
 
     private fun friendlyError(t: Throwable): String {

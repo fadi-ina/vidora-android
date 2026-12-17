@@ -34,6 +34,18 @@ object Engine {
     val updating: StateFlow<Boolean> = _updating.asStateFlow()
 
     private val initLock = Mutex()
+    @Volatile private var cacheDir: String? = null
+
+    /** Recently read links, so opening the same video again is instant. */
+    private val infoCache = object : LinkedHashMap<String, Pair<Long, MediaInfo>>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Pair<Long, MediaInfo>>?) = size > 40
+    }
+
+    /** Without --cache-dir the library adds --no-cache-dir, and YouTube's player code is fetched every time. */
+    private fun YoutubeDLRequest.withCache(): YoutubeDLRequest {
+        cacheDir?.let { addOption("--cache-dir", it) }
+        return this
+    }
     @Volatile private var initialized = false
 
     suspend fun init(context: Context) = initLock.withLock {
@@ -42,6 +54,7 @@ object Engine {
             try {
                 YoutubeDL.getInstance().init(context.applicationContext)
                 FFmpeg.getInstance().init(context.applicationContext)
+                cacheDir = File(context.filesDir, "ytdlp-cache").apply { mkdirs() }.absolutePath
                 initialized = true
                 _state.value = State.Ready(version(context))
             } catch (t: Throwable) {
@@ -90,25 +103,65 @@ object Engine {
             .addOption("--flat-playlist")
             .addOption("-J")
             .addOption("--no-warnings")
+            .withCache()
         val resp = YoutubeDL.getInstance().execute(req, null, null)
         Parsers.parseSearch(resp.out)
+    }
+
+    fun cachedInfo(url: String): MediaInfo? = synchronized(infoCache) {
+        infoCache[url]?.takeIf { System.currentTimeMillis() - it.first < 30 * 60_000 }?.second
     }
 
     suspend fun info(
         context: Context,
         url: String,
         extras: Commands.Extras = Commands.Extras(),
+        noGeneric: Boolean = false,
     ): MediaInfo = withContext(Dispatchers.IO) {
+        cachedInfo(url)?.let { return@withContext it }
         awaitReady(context)
-        val req = YoutubeDLRequest(url)
-            .addOption("-J")
-            .addOption("--no-playlist")
-            .addOption("--no-warnings")
-            .addOption("--flat-playlist")
-        Commands.extraArgs(extras).forEach { (k, v) -> if (v == null) req.addOption(k) else req.addOption(k, v) }
-        val resp = YoutubeDL.getInstance().execute(req, null, null)
-        Parsers.parseInfo(resp.out, url)
+        fun run(fast: Boolean): MediaInfo {
+            val req = YoutubeDLRequest(url)
+                .addOption("-J")
+                .addOption("--no-playlist")
+                .addOption("--no-warnings")
+                .addOption("--flat-playlist")
+                .withCache()
+            if (noGeneric) req.addOption("--use-extractors", "default,-generic")
+            if (fast && Commands.isYouTube(url)) req.addOption("--extractor-args", Commands.YOUTUBE_FAST_INFO)
+            Commands.extraArgs(extras).forEach { (k, v) -> if (v == null) req.addOption(k) else req.addOption(k, v) }
+            return Parsers.parseInfo(YoutubeDL.getInstance().execute(req, null, null).out, url)
+        }
+        val info = try {
+            run(fast = true)
+        } catch (e: Parsers.NotSingleVideo) {
+            throw e
+        } catch (t: Throwable) {
+            if (t is YoutubeDL.CanceledException || !Commands.isYouTube(url)) throw t
+            run(fast = false) // the quick settings failed: try the normal way once
+        }
+        synchronized(infoCache) { infoCache[url] = System.currentTimeMillis() to info }
+        info
     }
+
+    /** Converts an already-downloaded media file to MP3 with yt-dlp + FFmpeg. */
+    suspend fun convertToMp3(context: Context, processId: String, src: File, outDir: File, kbps: Int, name: String): File =
+        withContext(Dispatchers.IO) {
+            awaitReady(context)
+            outDir.mkdirs()
+            val req = YoutubeDLRequest("file://" + src.absolutePath)
+                .addOption("--enable-file-urls")
+                .addOption("--no-part")
+                .addOption("-o", "${outDir.absolutePath}/${Commands.safeFileName(name)}.%(ext)s")
+                .addOption("-f", "ba/b")
+                .addOption("-x")
+                .addOption("--audio-format", "mp3")
+                .addOption("--audio-quality", "${kbps}K")
+                .withCache()
+            YoutubeDL.getInstance().execute(req, processId, null)
+            outDir.listFiles()?.firstOrNull { it.extension.equals("mp3", true) }
+                ?: throw IllegalStateException("MP3 conversion produced no file")
+        }
 
     /**
      * Downloads into [workDir] and returns the finished file. [onProgress]
@@ -126,7 +179,7 @@ object Engine {
     ): File = withContext(Dispatchers.IO) {
         awaitReady(context)
         workDir.mkdirs()
-        val req = YoutubeDLRequest(url)
+        val req = YoutubeDLRequest(url).withCache()
         Commands.downloadArgs(kind, quality, workDir.absolutePath, extras).forEach { (k, v) ->
             if (v == null) req.addOption(k) else req.addOption(k, v)
         }

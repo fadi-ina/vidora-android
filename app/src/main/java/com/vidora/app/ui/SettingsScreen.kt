@@ -138,7 +138,7 @@ fun SettingsScreen(
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 leadingContent = { Icon(Icons.Filled.Folder, null) },
                 headlineContent = { Text("Where files are saved") },
-                supportingContent = { Text("Videos (MP4): Movies/Vidora\nMusic (MP3): Music/Vidora\nOther files from the browser: Download/Vidora") },
+                supportingContent = { Text("Videos (MP4): Movies/Vidora\nMusic (MP3): Music/Vidora") },
             )
         }
         Spacer(Modifier.height(12.dp))

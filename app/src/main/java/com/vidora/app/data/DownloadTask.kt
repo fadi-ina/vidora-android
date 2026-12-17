@@ -27,6 +27,9 @@ data class DownloadTask(
     val useCookies: Boolean = false,
     /** Fixed file name for files found on a page (their own names are meaningless). */
     val outName: String? = null,
+    /** A plain media file found on a web page: fetched directly, not through yt-dlp. */
+    val direct: Boolean = false,
+    val ext: String? = null,
 ) {
     val isActive get() = status == Status.QUEUED || status == Status.RUNNING || status == Status.CONVERTING
 
@@ -44,6 +47,7 @@ data class DownloadTask(
         .put("sizeBytes", sizeBytes).put("createdAt", createdAt)
         .put("referer", referer ?: JSONObject.NULL).put("userAgent", userAgent ?: JSONObject.NULL)
         .put("useCookies", useCookies).put("outName", outName ?: JSONObject.NULL)
+        .put("direct", direct).put("ext", ext ?: JSONObject.NULL)
 
     companion object {
         fun fromJson(o: JSONObject): DownloadTask = DownloadTask(
@@ -64,6 +68,8 @@ data class DownloadTask(
             userAgent = o.optString("userAgent").takeIf { !o.isNull("userAgent") && it.isNotEmpty() },
             useCookies = o.optBoolean("useCookies", false),
             outName = o.optString("outName").takeIf { !o.isNull("outName") && it.isNotEmpty() },
+            direct = o.optBoolean("direct", false),
+            ext = o.optString("ext").takeIf { !o.isNull("ext") && it.isNotEmpty() },
         )
     }
 }

@@ -8,20 +8,20 @@ your chosen quality, or as **MP3** audio.
 |---|---|---|---|---|
 | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_home.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_searchResults.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_downloadOptions.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_downloads.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_settings.png) |
 
-| Copied link | Found on a web page |
-|---|---|
-| ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_homeWithCopiedLink.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_foundOnPage.png) |
+| Copied link | Found on a web page | Instant quality buttons |
+|---|---|---|
+| ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_homeWithCopiedLink.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_foundOnPage.png) | ![](app/src/test/snapshots/images/com.vidora.app.ui_ScreenshotTest_quickOptions.png) |
 
 (Screenshots are rendered on the JVM with sample data, so thumbnails show as grey boxes.)
 
 ## Download
 Get the APK from the [`apk/`](apk/) folder:
-- [`Vidora-1.1.0-arm64-v8a.apk`](apk/Vidora-1.1.0-arm64-v8a.apk) for almost every phone made since 2017.
-- [`Vidora-1.1.0-armeabi-v7a.apk`](apk/Vidora-1.1.0-armeabi-v7a.apk) for older phones.
+- [`Vidora-1.2.0-arm64-v8a.apk`](apk/Vidora-1.2.0-arm64-v8a.apk) for almost every phone made since 2017.
+- [`Vidora-1.2.0-armeabi-v7a.apk`](apk/Vidora-1.2.0-armeabi-v7a.apk) for older phones.
 
 On GitHub, open the file and tap **Download raw file**. Then open the APK on
-the phone and allow "Install unknown apps" when asked. Version 1.1.0 installs
-over 1.0.0 and keeps your downloads.
+the phone and allow "Install unknown apps" when asked. Version 1.2.0 installs
+over 1.0 and 1.1 and keeps your downloads.
 
 ## Features
 - **Search**: searches YouTube in the app, with thumbnails, duration, channel and views.
@@ -30,14 +30,18 @@ over 1.0.0 and keeps your downloads.
 - **Share to Vidora**: in any app, tap *Share → Vidora* and the download sheet opens.
 - **In-app browser**: shortcut tiles for the main sites, with a floating
   **Download** button for the page you are on.
-  - **Finds videos on any page**: the browser notes every video file a page
-    plays (MP4, HLS/DASH streams, audio). If a site can't be read directly,
-    Download offers those files instead. Start playing the video, then tap Download.
+  - **Finds videos on any page**: the browser notes the video files a page
+    plays. Before listing them, each one is checked over the network. Only
+    real video or audio is shown; web pages (HTML, PHP), files from ad servers,
+    clips under 300 KB, short ad clips and duplicate stream parts are dropped.
+    Each file is shown and saved under the video's own name (from the page's
+    title data), with its size or best quality. The likely main video is
+    listed first. Start playing the video, then tap Download.
   - **Uses your sign-in**: if you sign in to a site (Instagram, Facebook, …) in
     the browser, downloads from that site use your sign-in. You can turn this
     off in Settings. YouTube downloads never use account cookies.
-  - **Download links work**: links to files (PDF, ZIP, video, …) are saved to
-    Download/Vidora, or added to the Downloads list if they are video or audio.
+  - **Download links**: a download link on a page is checked first. Video
+    and audio are added to the Downloads list; anything else is ignored.
   - **Full-screen video**.
 - **Ad blocker** (turn it on or off in Settings, or with the shield in the address bar):
   - Blocks about 90,000 ad and tracker sites, using the StevenBlack list
@@ -54,6 +58,10 @@ over 1.0.0 and keeps your downloads.
 - **Copied links**: when you open Vidora after copying a video link, it offers
   to download it. You can turn this off in Settings.
 - **MP4** in every quality the source offers (4K/2K/1080p/720p/…), with size estimates.
+  The quality buttons appear **at once**. The exact list and sizes fill in
+  while you look, and choosing a quality early gets the best version up to
+  that height. Lookups are faster: the engine cache is kept, YouTube is read
+  with lighter settings, and a link opened again within 30 minutes is instant.
 - **MP3** at 320 / 192 / 128 kbps, converted on the phone with FFmpeg.
 - **Downloads list**:
   - Live progress and time left, with a notification while downloading.
@@ -71,7 +79,7 @@ over 1.0.0 and keeps your downloads.
 | Engine: yt-dlp + Python + FFmpeg + QuickJS, bundled by [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) 0.18.1 | `engine/Engine.kt`, `engine/Commands.kt`, `engine/Parsers.kt` |
 | Download queue: a foreground service, with the list kept in a JSON file | `data/DownloadService.kt`, `data/DownloadRepository.kt`, `data/DownloadTask.kt` |
 | Saving to the phone's public Movies and Music folders | `data/MediaSaver.kt` |
-| Browser: ad blocking, finding videos on a page, sign-in for downloads | `browser/AdRules.kt`, `browser/AdBlocker.kt`, `browser/MediaRules.kt`, `browser/CookieFile.kt` |
+| Browser: ad blocking, finding and checking videos on a page, sign-in for downloads | `browser/AdRules.kt`, `browser/AdBlocker.kt`, `browser/MediaRules.kt`, `browser/MediaProbe.kt`, `browser/CookieFile.kt`, `data/DirectDownloader.kt` |
 | UI: Jetpack Compose and Material 3 | `MainActivity.kt`, `MainViewModel.kt`, `ui/*` |
 
 The yt-dlp commands are in `engine/Commands.kt`. They were checked against

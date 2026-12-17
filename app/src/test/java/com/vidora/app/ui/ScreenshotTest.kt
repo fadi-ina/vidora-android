@@ -14,7 +14,8 @@ import app.cash.paparazzi.Paparazzi
 import app.cash.paparazzi.detectEnvironment
 import com.vidora.app.SearchState
 import com.vidora.app.browser.AdBlocker
-import com.vidora.app.browser.DetectedMedia
+import com.vidora.app.browser.FoundMedia
+import com.vidora.app.browser.MediaType
 import com.vidora.app.data.DownloadTask
 import com.vidora.app.data.Status
 import com.vidora.app.engine.Engine
@@ -98,14 +99,18 @@ class ScreenshotTest {
 
     @Test fun foundOnPage() = shot {
         Column(Modifier.padding(20.dp)) {
-            DetectedSection(
-                "Found on this page",
+            FoundSection(
+                "Videos on this page",
                 listOf(
-                    DetectedMedia("https://video.xx.fbcdn.net/v/t42/123_n.mp4?oh=1", "MP4 video", "https://m.facebook.com/watch", "Funny cats"),
-                    DetectedMedia("https://cdn.site.com/live/index.m3u8", "Stream (HLS)", "https://site.com", "Live"),
+                    FoundMedia("https://cdn.site.com/hls/master.m3u8", MediaType.HLS, "m3u8", 0, 1080, 0, "Babylon: the lost city — full documentary", "https://site.com/v/1", null),
+                    FoundMedia("https://video.xx.fbcdn.net/v/t42/123_n.mp4", MediaType.VIDEO, "mp4", 24_300_000, 0, 0, "Babylon: the lost city — trailer", "https://site.com/v/1", null),
                 ),
             ) { _, _, _, _ -> }
         }
+    }
+
+    @Test fun quickOptions() = shot {
+        Column(Modifier.padding(20.dp)) { QuickOptions(durationSec = 2712) { _, _ -> } }
     }
 
     @Test fun homeWithCopiedLink() = shot {

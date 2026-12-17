@@ -153,14 +153,14 @@ private fun AppRoot(vm: MainViewModel) {
                         state = search, engine = engine,
                         onSubmit = vm::submit, onClear = vm::clearSearch,
                         onOpenSite = vm::openInBrowser,
-                        onDownload = { vm.openSheet(it.url, it.title, it.thumbnail) },
+                        onDownload = { vm.openSheet(it.url, it.title, it.thumbnail, it.durationSec) },
                         clipLink = clipLink, onUseClip = vm::useClip, onDismissClip = vm::dismissClip,
                     )
                     Tab.BROWSER -> BrowserScreen(
                         holder = browser, adBlock = adBlock, requestedUrl = browserUrl,
                         onRequestConsumed = vm::browserUrlConsumed,
                         onToggleAdBlock = vm::setAdBlock,
-                        onDownload = { url, title, ua, media -> vm.openSheetFromBrowser(url, title, ua, media) },
+                        onDownload = { url, title, ua, media, thumb -> vm.openSheetFromBrowser(url, title, ua, media, thumb) },
                     )
                     Tab.DOWNLOADS -> DownloadsScreen(
                         tasks = downloads, onCancel = vm::cancel, onRetry = vm::retry,
@@ -186,7 +186,8 @@ private fun AppRoot(vm: MainViewModel) {
         state = sheet,
         onDismiss = vm::closeSheet,
         onDownload = vm::download,
-        onDownloadDetected = vm::downloadDetected,
+        onDownloadFound = vm::downloadFound,
+        onQuick = vm::downloadQuick,
         onRetry = vm::retrySheet,
         onWatch = vm::openInBrowser,
     )

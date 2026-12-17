@@ -38,7 +38,8 @@ object MediaSaver {
         }
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, src.name)
-            put(MediaStore.MediaColumns.MIME_TYPE, if (src.extension.equals("mp4", true) || kind == MediaKind.AUDIO) mime else "video/*")
+            val byExt = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(src.extension.lowercase())
+            put(MediaStore.MediaColumns.MIME_TYPE, byExt?.takeIf { it.startsWith(if (kind == MediaKind.AUDIO) "audio/" else "video/") } ?: mime)
             put(MediaStore.MediaColumns.RELATIVE_PATH, dir)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }

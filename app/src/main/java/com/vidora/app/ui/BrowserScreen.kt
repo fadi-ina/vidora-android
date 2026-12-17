@@ -63,6 +63,7 @@ import com.vidora.app.browser.DetectedMedia
 import com.vidora.app.browser.MediaRules
 import com.vidora.app.engine.Commands
 import org.json.JSONArray
+import org.json.JSONObject
 import org.json.JSONTokener
 
 /** Browser state that must survive switching tabs: the WebView and what it found. */
@@ -96,10 +97,13 @@ class BrowserHolder(val webView: WebView) {
     }
 }
 
+/** Reads the video's real name and picture from the page, plus the sources of its players. */
 private const val COLLECT_VIDEOS_JS =
-    "(function(){var o=[];document.querySelectorAll('video,audio,video source,audio source')" +
+    "(function(){function m(n){var e=document.querySelector('meta[property=\"'+n+'\"],meta[name=\"'+n+'\"]');" +
+        "return e?(e.getAttribute('content')||''):''}" +
+        "var o=[];document.querySelectorAll('video,audio,video source,audio source')" +
         ".forEach(function(v){var s=v.currentSrc||v.src;if(s&&s.indexOf('http')===0)o.push(s)});" +
-        "return JSON.stringify(o);})()"
+        "return JSON.stringify({t:m('og:title')||m('twitter:title')||document.title||'',i:m('og:image')||m('twitter:image')||'',s:o});})()"
 
 private fun isYouTube(host: String?) = host != null && AdRules.baseDomain(host) == "youtube.com"
 
@@ -151,7 +155,10 @@ fun rememberBrowser(
                         return stub
                     }
                 }
-                MediaRules.classify(url, host)?.let { label -> view.post { holder.addMedia(url, label) } }
+                // Never offer files from ad servers, even with the ad blocker off.
+                if (!AdBlocker.isAdHost(host)) {
+                    MediaRules.classify(url, host)?.let { label -> view.post { holder.addMedia(url, label) } }
+                }
                 return null
             }
 
@@ -205,7 +212,7 @@ fun BrowserScreen(
     requestedUrl: String?,
     onRequestConsumed: () -> Unit,
     onToggleAdBlock: (Boolean) -> Unit,
-    onDownload: (pageUrl: String, pageTitle: String, userAgent: String, media: List<DetectedMedia>) -> Unit,
+    onDownload: (pageUrl: String, pageTitle: String, userAgent: String, media: List<DetectedMedia>, thumbnail: String?) -> Unit,
 ) {
     val focus = LocalFocusManager.current
     var address by remember { mutableStateOf(holder.url) }
@@ -279,22 +286,24 @@ fun BrowserScreen(
                     val title = holder.title
                     val ua = holder.webView.settings.userAgentString
                     holder.webView.evaluateJavascript(COLLECT_VIDEOS_JS) { result ->
+                        var name = title
+                        var thumb: String? = null
                         runCatching {
-                            val arr = JSONArray(JSONTokener(result).nextValue() as String)
+                            val o = JSONObject(JSONTokener(result).nextValue() as String)
+                            o.optString("t").trim().takeIf { it.isNotEmpty() }?.let { name = it }
+                            thumb = o.optString("i").takeIf { it.startsWith("http") }
+                            val arr = o.optJSONArray("s") ?: JSONArray()
                             for (i in 0 until arr.length()) {
                                 val u = arr.getString(i)
                                 val host = runCatching { android.net.Uri.parse(u).host }.getOrNull()
-                                holder.addMedia(u, MediaRules.classify(u, host) ?: "Video")
+                                // <video> sources are checked over the network before being offered.
+                                if (!AdBlocker.isAdHost(host)) holder.addMedia(u, MediaRules.classify(u, host) ?: "Video")
                             }
                         }
-                        onDownload(pageUrl, title, ua, holder.media.toList())
+                        onDownload(pageUrl, name, ua, holder.media.toList(), thumb)
                     }
                 },
-                icon = {
-                    BadgedBox(badge = { if (holder.media.isNotEmpty()) Badge { Text("${holder.media.size}") } }) {
-                        Icon(Icons.Filled.Download, null)
-                    }
-                },
+                icon = { Icon(Icons.Filled.Download, null) },
                 text = { Text("Download") },
                 containerColor = MaterialTheme.colorScheme.secondary,
                 contentColor = MaterialTheme.colorScheme.onSecondary,

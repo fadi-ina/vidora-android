@@ -48,7 +48,8 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.vidora.app.SheetSource
 import com.vidora.app.SheetState
-import com.vidora.app.browser.DetectedMedia
+import com.vidora.app.browser.FoundMedia
+import com.vidora.app.browser.MediaType
 import com.vidora.app.engine.Commands
 import com.vidora.app.engine.MediaInfo
 import com.vidora.app.engine.MediaKind
@@ -60,7 +61,8 @@ fun DownloadSheet(
     state: SheetState,
     onDismiss: () -> Unit,
     onDownload: (SheetSource, MediaInfo, MediaKind, Int?) -> Unit,
-    onDownloadDetected: (SheetSource, DetectedMedia, Int, MediaKind, Int?) -> Unit,
+    onDownloadFound: (SheetSource, FoundMedia, Int, MediaKind, Int?) -> Unit,
+    onQuick: (SheetSource, MediaKind, Int?) -> Unit,
     onRetry: (SheetSource) -> Unit,
     onWatch: (String) -> Unit,
 ) {
@@ -76,62 +78,49 @@ fun DownloadSheet(
             when (state) {
                 is SheetState.Loading -> {
                     val src = state.source
-                    Header(src.title ?: "Reading link…", src.thumbnail, null, null)
-                    Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) {
-                        CircularProgressIndicator()
-                    }
-                    Text(
-                        "Finding available qualities…",
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (src.detected.isNotEmpty()) DetectedSection(
-                        "Found on this page", src.detected,
-                    ) { m, i, k, q -> onDownloadDetected(src, m, i, k, q) }
+                    Header(src.title ?: src.url, src.thumbnail, null, src.durationSec.takeIf { it > 0 })
+                    FoundOnPage(src) { m, i, k, q -> onDownloadFound(src, m, i, k, q) }
+                    if (src.quickAllowed) QuickOptions(src.durationSec) { k, q -> onQuick(src, k, q) }
                 }
                 is SheetState.Error -> {
                     val src = state.source
-                    if (src.detected.isNotEmpty()) {
-                        Text("Videos found on this page", style = MaterialTheme.typography.titleLarge)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            "The page's main video could not be read (${state.message.trimEnd('.')}), " +
-                                "but the page played these files:",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        DetectedSection(null, src.detected) { m, i, k, q -> onDownloadDetected(src, m, i, k, q) }
-                    } else {
+                    val hasFound = !src.found.isNullOrEmpty()
+                    if (!hasFound) {
                         Text("Can't download this", style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(8.dp))
                         Text(state.message, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (src.fromBrowser) {
+                        if (!state.detail.isNullOrBlank()) {
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "Tip: start playing the video in the browser, then tap Download again — " +
-                                    "Vidora will offer the file the page plays.",
-                                style = MaterialTheme.typography.bodyMedium,
+                                "Details: ${state.detail}", style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis,
                             )
                         }
+                        if (src.fromBrowser) PlayFirstTip()
+                    } else {
+                        Header(src.title ?: "This page", src.thumbnail, null, null)
                     }
-                    if (!state.detail.isNullOrBlank()) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "Details: ${state.detail}", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    FoundOnPage(src) { m, i, k, q -> onDownloadFound(src, m, i, k, q) }
                     Spacer(Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(onClick = { onRetry(src) }) { Text("Try again") }
+                        if (!hasFound) Button(onClick = { onRetry(src) }) { Text("Try again") }
                         if (!src.fromBrowser) OutlinedButton(onClick = { onWatch(src.url) }) { Text("Open in browser") }
+                    }
+                }
+                is SheetState.PageOnly -> {
+                    val src = state.source
+                    Header(src.title ?: "This page", src.thumbnail, null, null)
+                    FoundOnPage(src) { m, i, k, q -> onDownloadFound(src, m, i, k, q) }
+                    if (src.found?.isEmpty() == true) {
+                        Spacer(Modifier.height(12.dp))
+                        Text("No video found on this page yet", style = MaterialTheme.typography.titleMedium)
+                        PlayFirstTip()
                     }
                 }
                 is SheetState.Ready -> {
                     val src = state.source
                     ReadyContent(state.info, { i, k, q -> onDownload(src, i, k, q) }, onWatch, showWatch = !src.fromBrowser)
-                    if (src.detected.isNotEmpty()) DetectedSection(
-                        "Other videos on this page", src.detected,
-                    ) { m, i, k, q -> onDownloadDetected(src, m, i, k, q) }
+                    FoundOnPage(src, title = "Other videos on this page") { m, i, k, q -> onDownloadFound(src, m, i, k, q) }
                 }
                 SheetState.Hidden -> Unit
             }
@@ -139,38 +128,116 @@ fun DownloadSheet(
     }
 }
 
-/** Files the browser saw the page play, each downloadable as MP4 or MP3. */
 @Composable
-internal fun DetectedSection(
+private fun PlayFirstTip() {
+    Spacer(Modifier.height(6.dp))
+    Text(
+        "Tip: start playing the video in the browser, wait a few seconds, then tap Download again.",
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+/** Quality buttons shown at once, while the real list (with sizes) loads. */
+@Composable
+internal fun QuickOptions(durationSec: Long, onPick: (MediaKind, Int?) -> Unit) {
+    Spacer(Modifier.height(10.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            "Checking exact qualities and sizes… you can choose now.",
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    GroupTitle(Icons.Filled.Videocam, "Video · MP4")
+    OptionRow("Best quality", "", accent = true) { onPick(MediaKind.VIDEO, null) }
+    Commands.QUICK_HEIGHTS.forEach { h ->
+        OptionRow("${h}p" + qualityTag(h), "", accent = false) { onPick(MediaKind.VIDEO, h) }
+    }
+    GroupTitle(Icons.Filled.MusicNote, "Audio · MP3")
+    Commands.AUDIO_BITRATES.forEachIndexed { i, kbps ->
+        OptionRow(
+            "$kbps kbps", if (durationSec > 0) formatBytes(Parsers.mp3Bytes(durationSec, kbps)) else "",
+            accent = i == 1,
+        ) { onPick(MediaKind.AUDIO, kbps) }
+    }
+}
+
+/** Real video/audio files the page played (checked; ads, pages and tiny clips removed). */
+@Composable
+private fun FoundOnPage(
+    src: SheetSource,
+    title: String = "Videos on this page",
+    onPick: (FoundMedia, Int, MediaKind, Int?) -> Unit,
+) {
+    if (!src.fromBrowser) return
+    val found = src.found
+    when {
+        found == null -> {
+            GroupTitle(Icons.Filled.TravelExplore, title)
+            Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(10.dp))
+                Text("Checking which files are real videos…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        found.isNotEmpty() -> FoundSection(title, found, onPick)
+    }
+}
+
+@Composable
+internal fun FoundSection(
     title: String?,
-    items: List<DetectedMedia>,
-    onPick: (DetectedMedia, Int, MediaKind, Int?) -> Unit,
+    items: List<FoundMedia>,
+    onPick: (FoundMedia, Int, MediaKind, Int?) -> Unit,
 ) {
     if (title != null) GroupTitle(Icons.Filled.TravelExplore, title)
-    else Spacer(Modifier.height(8.dp))
     items.forEachIndexed { i, m ->
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("${i + 1}. ${m.label}", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (i == 0 && items.size > 1) {
+                        Surface(color = MaterialTheme.colorScheme.tertiary, shape = RoundedCornerShape(6.dp)) {
+                            Text(
+                                "Main", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(m.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
                 Text(
-                    m.url.substringAfter("://").substringBefore('?'), style = MaterialTheme.typography.labelSmall,
+                    describe(m), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.width(8.dp))
-            FilledTonalButton(onClick = { onPick(m, i, MediaKind.VIDEO, null) }, contentPadding = PaddingValues(horizontal = 12.dp)) {
-                Text("MP4")
+            if (m.type != MediaType.AUDIO) {
+                FilledTonalButton(onClick = { onPick(m, i, MediaKind.VIDEO, null) }, contentPadding = PaddingValues(horizontal = 12.dp)) {
+                    Text("MP4")
+                }
+                Spacer(Modifier.width(6.dp))
             }
-            Spacer(Modifier.width(6.dp))
             OutlinedButton(onClick = { onPick(m, i, MediaKind.AUDIO, 192) }, contentPadding = PaddingValues(horizontal = 12.dp)) {
                 Text("MP3")
             }
         }
     }
 }
+
+private fun describe(m: FoundMedia): String = listOfNotNull(
+    when (m.type) {
+        MediaType.HLS -> "Stream"
+        MediaType.DASH -> "Stream"
+        MediaType.AUDIO -> m.ext.uppercase() + " audio"
+        MediaType.VIDEO -> m.ext.uppercase()
+    },
+    m.height.takeIf { it > 0 }?.let { "up to ${it}p" },
+    formatBytes(m.sizeBytes).takeIf { it.isNotEmpty() },
+    formatDuration(m.durationSec).takeIf { it.isNotEmpty() },
+    m.host.removePrefix("www."),
+).joinToString(" · ")
 
 @Composable
 private fun Header(title: String, thumbnail: String?, subtitle: String?, duration: Long?) {

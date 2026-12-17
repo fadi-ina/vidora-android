@@ -1,11 +1,6 @@
 package com.vidora.app
 
 import android.app.Application
-import android.app.DownloadManager
-import android.content.Context
-import android.net.Uri
-import android.os.Environment
-import android.webkit.CookieManager
 import android.webkit.URLUtil
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,6 +8,9 @@ import com.vidora.app.browser.AdBlocker
 import com.vidora.app.browser.CookieExport
 import com.vidora.app.browser.CookieFile
 import com.vidora.app.browser.DetectedMedia
+import com.vidora.app.browser.FoundMedia
+import com.vidora.app.browser.MediaProbe
+import com.vidora.app.browser.MediaType
 import com.vidora.app.data.DownloadService
 import com.vidora.app.data.DownloadTask
 import com.vidora.app.data.MediaSaver
@@ -30,6 +28,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.update
 import java.net.URL
 
 sealed interface SearchState {
@@ -44,17 +45,41 @@ data class SheetSource(
     val url: String,
     val title: String? = null,
     val thumbnail: String? = null,
+    val durationSec: Long = 0,
     val fromBrowser: Boolean = false,
     val userAgent: String? = null,
-    val detected: List<DetectedMedia> = emptyList(),
-)
+    /** Files seen on the page (browser only): null while they are being checked. */
+    val found: List<FoundMedia>? = emptyList(),
+) {
+    /** Quality buttons can be shown before the real list loads (sites the engine reads directly). */
+    val quickAllowed get() = !fromBrowser || Commands.isKnownSite(url)
+}
 
 sealed interface SheetState {
     data object Hidden : SheetState
     data class Loading(val source: SheetSource) : SheetState
     data class Ready(val source: SheetSource, val info: MediaInfo) : SheetState
     data class Error(val source: SheetSource, val message: String, val detail: String?) : SheetState
+    /** A browser page on a site the engine can't read: only the files found on the page. */
+    data class PageOnly(val source: SheetSource) : SheetState
 }
+
+private fun SheetState.withSource(src: SheetSource): SheetState = when (this) {
+    is SheetState.Loading -> copy(source = src)
+    is SheetState.Ready -> copy(source = src)
+    is SheetState.Error -> copy(source = src)
+    is SheetState.PageOnly -> copy(source = src)
+    SheetState.Hidden -> this
+}
+
+private val SheetState.source: SheetSource?
+    get() = when (this) {
+        is SheetState.Loading -> source
+        is SheetState.Ready -> source
+        is SheetState.Error -> source
+        is SheetState.PageOnly -> source
+        SheetState.Hidden -> null
+    }
 
 enum class Tab { HOME, BROWSER, DOWNLOADS, SETTINGS }
 
@@ -123,29 +148,51 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------- download sheet ----------------
 
-    fun openSheet(url: String, title: String? = null, thumbnail: String? = null) =
-        loadSheet(SheetSource(url, title, thumbnail))
+    fun openSheet(url: String, title: String? = null, thumbnail: String? = null, durationSec: Long = 0) =
+        loadSheet(SheetSource(url, title, thumbnail, durationSec))
 
-    /** The browser's Download button: read the page, and offer any files the page played. */
-    fun openSheetFromBrowser(pageUrl: String, pageTitle: String?, userAgent: String?, detected: List<DetectedMedia>) =
-        loadSheet(SheetSource(pageUrl, pageTitle, null, fromBrowser = true, userAgent = userAgent, detected = detected))
+    /** The browser's Download button: read the page and check the files the page played. */
+    fun openSheetFromBrowser(
+        pageUrl: String, pageTitle: String?, userAgent: String?, candidates: List<DetectedMedia>, thumbnail: String?,
+    ) {
+        val src = SheetSource(
+            pageUrl, pageTitle, thumbnail, fromBrowser = true, userAgent = userAgent,
+            found = if (candidates.isEmpty()) emptyList() else null,
+        )
+        loadSheet(src)
+        if (candidates.isNotEmpty()) probeJob = viewModelScope.launch {
+            val found = MediaProbe.probe(candidates, userAgent, pageTitle.orEmpty().ifBlank { "Video" }, thumbnail)
+            _sheet.update { st -> st.source?.let { st.withSource(it.copy(found = found)) } ?: st }
+        }
+    }
 
     fun retrySheet(source: SheetSource) = loadSheet(source)
 
+    private var probeJob: Job? = null
+
     private fun loadSheet(src: SheetSource) {
         sheetJob?.cancel()
+        probeJob?.cancel()
+        if (src.fromBrowser && !Commands.isKnownSite(src.url)) {
+            // Unknown site: the engine's generic page reader is slow and fails on most such
+            // pages ("Unable to download webpage"); rely on the files the page actually played.
+            _sheet.value = SheetState.PageOnly(src)
+            return
+        }
+        Engine.cachedInfo(src.url)?.let { _sheet.value = SheetState.Ready(src, it); return }
         _sheet.value = SheetState.Loading(src)
         sheetJob = viewModelScope.launch {
             val cookies = if (src.fromBrowser && prefs.browserLogin.value)
                 CookieExport.write(ctx, "info", listOf(src.url)) else null
-            _sheet.value = try {
-                SheetState.Ready(src, Engine.info(ctx, src.url, Commands.Extras(cookiesPath = cookies?.absolutePath)))
+            val result = try {
+                val info = Engine.info(ctx, src.url, Commands.Extras(cookiesPath = cookies?.absolutePath), noGeneric = src.fromBrowser);
+                { s: SheetSource -> SheetState.Ready(s, info) }
             } catch (t: Throwable) {
                 val detail = Engine.shortError(t)
                 val message = when {
                     t is Parsers.NotSingleVideo ->
                         "This page shows a list of videos. Open one video, then tap Download."
-                    detail.contains("Unsupported URL", true) ->
+                    detail.contains("Unsupported URL", true) || detail.contains("No suitable extractor", true) ->
                         "No downloadable video was found at this address."
                     detail.contains("login", true) || detail.contains("log in", true) || detail.contains("Sign in", true) ->
                         "This site needs you to be signed in. Sign in on the site in Vidora's Browser tab, then try again."
@@ -153,15 +200,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     detail.contains("resolve host", true) || detail.contains("network", true) ->
                         "No internet connection."
                     else -> "Could not read this link."
-                }
-                SheetState.Error(src, message, if (t is Parsers.NotSingleVideo) null else detail)
+                };
+                { s: SheetSource -> SheetState.Error(s, message, if (t is Parsers.NotSingleVideo) null else detail) }
             } finally {
                 cookies?.delete()
             }
+            // Keep any page files found meanwhile.
+            _sheet.update { st -> st.source?.let { result(it) } ?: st }
         }
     }
 
-    fun closeSheet() { sheetJob?.cancel(); _sheet.value = SheetState.Hidden }
+    fun closeSheet() { sheetJob?.cancel(); probeJob?.cancel(); _sheet.value = SheetState.Hidden }
 
     private fun useCookiesFor(src: SheetSource) = src.fromBrowser &&
         runCatching { CookieFile.wanted(URL(src.url).host) }.getOrDefault(false)
@@ -175,13 +224,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         started(kind)
     }
 
-    /** Download a file the page itself played (for sites the engine cannot read). */
-    fun downloadDetected(src: SheetSource, media: DetectedMedia, index: Int, kind: MediaKind, quality: Int?) {
-        val base = media.pageTitle.ifBlank { runCatching { URL(media.pageUrl).host }.getOrDefault("Video") }
-        val name = if (index > 0) "$base ($index)" else base
+    /** A quality button pressed before the real list loaded: the best version up to that height is fetched. */
+    fun downloadQuick(src: SheetSource, kind: MediaKind, quality: Int?) {
         repo.enqueue(
-            media.url, name, src.thumbnail.orEmpty(), kind, quality,
+            src.url, src.title ?: src.url, src.thumbnail.orEmpty(), kind, quality,
+            referer = if (src.fromBrowser) src.url else null,
+            useCookies = useCookiesFor(src),
+        )
+        started(kind)
+    }
+
+    /** A video/audio file the page played (checked to be real media). */
+    fun downloadFound(src: SheetSource, media: FoundMedia, index: Int, kind: MediaKind, quality: Int?) {
+        val sameTitle = src.found.orEmpty().count { it.title == media.title } > 1
+        val name = if (sameTitle && index > 0) "${media.title} (${index + 1})" else media.title
+        repo.enqueue(
+            media.url, name, media.thumbnail ?: src.thumbnail.orEmpty(), kind, quality,
             referer = media.pageUrl, userAgent = src.userAgent, useCookies = true, outName = name,
+            direct = !media.isStream, ext = media.ext,
         )
         started(kind)
     }
@@ -192,37 +252,29 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _messages.tryEmit(if (kind == MediaKind.AUDIO) "MP3 download started" else "Video download started")
     }
 
-    /** A normal file download link on a web page (PDF, ZIP, APK, video...). */
+    /** A download link on a web page: only real video/audio is saved; pages and other files are ignored. */
     fun fileDownload(url: String, userAgent: String?, contentDisposition: String?, mime: String?, pageUrl: String?, pageTitle: String?) {
         if (!url.startsWith("http")) {
-            _messages.tryEmit("This file is created inside the page and can't be saved. Try the Download button instead.")
+            _messages.tryEmit("This file is created inside the page and can't be saved. Play the video and use the Download button instead.")
             return
         }
-        val isMedia = mime?.startsWith("video/") == true || mime?.startsWith("audio/") == true
-        if (isMedia) {
-            val kind = if (mime!!.startsWith("audio/")) MediaKind.AUDIO else MediaKind.VIDEO
-            val name = URLUtil.guessFileName(url, contentDisposition, mime).substringBeforeLast('.')
+        viewModelScope.launch {
+            val title = pageTitle?.takeIf { it.isNotBlank() }
+                ?: URLUtil.guessFileName(url, contentDisposition, mime).substringBeforeLast('.')
+            val media = withContext(Dispatchers.IO) {
+                runCatching { MediaProbe.probeOne(url, pageUrl ?: url, userAgent, title, null) }.getOrNull()
+            }
+            if (media == null) {
+                _messages.emit("That link is not a video or audio file, so it was not downloaded.")
+                return@launch
+            }
+            val kind = if (media.type == MediaType.AUDIO) MediaKind.AUDIO else MediaKind.VIDEO
             repo.enqueue(
-                url, name, "", kind, if (kind == MediaKind.AUDIO) 192 else null,
-                referer = pageUrl, userAgent = userAgent, useCookies = true, outName = name,
+                media.url, title, "", kind, if (kind == MediaKind.AUDIO) 192 else null,
+                referer = pageUrl, userAgent = userAgent, useCookies = true, outName = title,
+                direct = !media.isStream, ext = media.ext,
             )
             started(kind)
-            return
-        }
-        try {
-            val name = URLUtil.guessFileName(url, contentDisposition, mime)
-            val req = DownloadManager.Request(Uri.parse(url))
-                .setTitle(name)
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Vidora/$name")
-            mime?.let { req.setMimeType(it) }
-            userAgent?.let { req.addRequestHeader("User-Agent", it) }
-            pageUrl?.let { req.addRequestHeader("Referer", it) }
-            runCatching { CookieManager.getInstance().getCookie(url) }.getOrNull()?.let { req.addRequestHeader("Cookie", it) }
-            (ctx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
-            _messages.tryEmit("Saving $name to Download/Vidora")
-        } catch (t: Throwable) {
-            _messages.tryEmit("Could not save this file: ${t.message}")
         }
     }
 
