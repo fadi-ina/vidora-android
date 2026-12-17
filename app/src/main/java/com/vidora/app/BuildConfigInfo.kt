@@ -1,5 +1,5 @@
 package com.vidora.app
 
 object BuildConfigInfo {
-    const val VERSION = "1.5.0"
+    const val VERSION = "1.6.0"
 }

@@ -16,11 +16,11 @@ your chosen quality, or as **MP3** audio.
 
 ## Download
 Get the APK from the [`apk/`](apk/) folder:
-- [`Vidora-1.5.0-arm64-v8a.apk`](apk/Vidora-1.5.0-arm64-v8a.apk) for almost every phone made since 2017.
-- [`Vidora-1.5.0-armeabi-v7a.apk`](apk/Vidora-1.5.0-armeabi-v7a.apk) for older phones.
+- [`Vidora-1.6.0-arm64-v8a.apk`](apk/Vidora-1.6.0-arm64-v8a.apk) for almost every phone made since 2017.
+- [`Vidora-1.6.0-armeabi-v7a.apk`](apk/Vidora-1.6.0-armeabi-v7a.apk) for older phones.
 
 On GitHub, open the file and tap **Download raw file**. Then open the APK on
-the phone and allow "Install unknown apps" when asked. Version 1.5.0 installs
+the phone and allow "Install unknown apps" when asked. Version 1.6.0 installs
 over any earlier version and keeps your downloads.
 
 ## Features
@@ -84,6 +84,11 @@ over any earlier version and keeps your downloads.
   - Every downloaded MP4 is rewritten as a normal file with its index at the
     front, not a "fragmented" one. Some websites serve fragmented files that
     players can't skip through.
+  - **Fix for older downloads**: the Downloads tab reads a few bytes of each
+    saved video. If players can't jump around in it (a fragmented file, the
+    index at the end, or a stream saved as .mp4), the video is marked
+    "can't skip through" with a **Fix** button. The fix rewrites the file in place. New downloads are
+    checked the same way before they are saved.
 - **Downloads list**:
   - Live progress and time left, with a notification while downloading.
   - Two downloads run at once; the rest wait their turn.

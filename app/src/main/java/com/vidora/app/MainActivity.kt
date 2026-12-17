@@ -105,6 +105,9 @@ private fun AppRoot(vm: MainViewModel) {
     val clipLink by vm.clipLink.collectAsStateWithLifecycle()
     val fastDownload by vm.fastDownload.collectAsStateWithLifecycle()
     val positions by vm.positions.collectAsStateWithLifecycle()
+    val needsFix by vm.needsFix.collectAsStateWithLifecycle()
+    val fixing by vm.fixing.collectAsStateWithLifecycle()
+    LaunchedEffect(tab, downloads.size) { if (tab == Tab.DOWNLOADS) vm.checkFiles() }
     val deleteConsent by vm.deleteConsent.collectAsStateWithLifecycle()
     val consentLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         vm.onDeleteConsent(it.resultCode == Activity.RESULT_OK)
@@ -178,6 +181,7 @@ private fun AppRoot(vm: MainViewModel) {
                         tasks = downloads, onCancel = vm::cancel, onRetry = vm::retry,
                         onDelete = vm::delete, onClearFinished = vm::clearFinished,
                         positions = positions,
+                        needsFix = needsFix, fixing = fixing, onFix = vm::fixFile,
                     )
                     Tab.SETTINGS -> SettingsScreen(
                         s = SettingsState(engine, updating, adBlock, adList, adListUpdating, browserLogin, clipboardDetect, fastDownload),

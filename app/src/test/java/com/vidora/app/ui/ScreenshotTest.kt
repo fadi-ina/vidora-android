@@ -85,6 +85,7 @@ class ScreenshotTest {
             ),
             onCancel = {}, onRetry = {}, onDelete = {}, onClearFinished = {},
             positions = mapOf("content://x" to com.vidora.app.data.PlaybackPositions.Pos(754_000, 2_100_000)),
+            needsFix = setOf("3"),
         )
     }
 

@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DownloadForOffline
 import androidx.compose.material.icons.filled.MusicNote
@@ -30,6 +31,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +60,8 @@ import com.vidora.app.data.PlaybackPositions
 import com.vidora.app.data.Status
 import com.vidora.app.engine.MediaKind
 
+enum class FixState { OK, NEEDED, FIXING }
+
 private enum class Filter(val label: String) { ALL("All"), VIDEO("Videos"), MUSIC("Music") }
 
 @Composable
@@ -67,6 +72,9 @@ fun DownloadsScreen(
     onDelete: (DownloadTask) -> Unit,
     onClearFinished: () -> Unit,
     positions: Map<String, PlaybackPositions.Pos> = emptyMap(),
+    needsFix: Set<String> = emptySet(),
+    fixing: Set<String> = emptySet(),
+    onFix: (DownloadTask) -> Unit = {},
 ) {
     val context = LocalContext.current
     var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
@@ -104,6 +112,8 @@ fun DownloadsScreen(
             items(shown, key = { it.id }) { t ->
                 TaskRow(
                     t, t.contentUri?.let { positions[it] },
+                    fixState = when (t.id) { in fixing -> FixState.FIXING; in needsFix -> FixState.NEEDED; else -> FixState.OK },
+                    onFix = { onFix(t) },
                     onOpen = { open(context, t) },
                     onShare = { share(context, t) },
                     onCancel = { onCancel(t) },
@@ -146,6 +156,8 @@ fun DownloadsScreen(
 private fun TaskRow(
     t: DownloadTask,
     watched: PlaybackPositions.Pos?,
+    fixState: FixState = FixState.OK,
+    onFix: () -> Unit = {},
     onOpen: () -> Unit,
     onShare: () -> Unit,
     onCancel: () -> Unit,
@@ -179,9 +191,24 @@ private fun TaskRow(
             Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))
             val (line0, color) = statusLine(t)
-            val line = if (watched != null && t.status == Status.DONE)
-                "$line0 · stopped at ${formatDuration(watched.positionMs / 1000)}" else line0
-            Text(line, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val line = buildString {
+                append(line0)
+                if (watched != null && t.status == Status.DONE) append(" · stopped at ${formatDuration(watched.positionMs / 1000)}")
+                if (fixState == FixState.NEEDED) append(" · can't skip through")
+            }
+            Text(line, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (fixState != FixState.OK) {
+                Spacer(Modifier.height(4.dp))
+                if (fixState == FixState.FIXING) Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Fixing the file…", style = MaterialTheme.typography.labelSmall)
+                } else AssistChip(
+                    onClick = onFix,
+                    label = { Text("Fix", maxLines = 1) },
+                    leadingIcon = { Icon(Icons.Filled.Build, null, Modifier.size(16.dp)) },
+                )
+            }
             if (t.status == Status.RUNNING) {
                 Spacer(Modifier.height(4.dp))
                 LinearProgressIndicator(progress = { t.progress / 100f }, modifier = Modifier.fillMaxWidth())

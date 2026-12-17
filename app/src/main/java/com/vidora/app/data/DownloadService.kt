@@ -132,17 +132,24 @@ class DownloadService : Service() {
                 }
             }
             if (repo.get(task.id)?.status == Status.CANCELED) return
+            // Last check: a video players can't skip through is rewritten before saving.
+            val finalFile = if (task.kind == MediaKind.VIDEO &&
+                Mp4Check.needsRepair(runCatching { VideoRepair.inspectFile(file) }.getOrDefault(Mp4Check.Problem.NONE))
+            ) {
+                repo.updateProgress(task.id, 100f, -1, converting = true)
+                runCatching { Engine.makeSeekable(this, task.id, file, File(workDir, "fixed2"), file.nameWithoutExtension) }.getOrElse { file }
+            } else file
             repo.update(task.id) { it.copy(status = Status.CONVERTING, progress = 100f) }
-            val uri = MediaSaver.publish(this, file, task.kind)
+            val uri = MediaSaver.publish(this, finalFile, task.kind)
             repo.update(task.id) {
                 it.copy(
                     status = Status.DONE, progress = 100f, contentUri = uri.toString(),
-                    fileName = file.name, sizeBytes = file.length(), error = null,
+                    fileName = finalFile.name, sizeBytes = finalFile.length(), error = null,
                     // Quick downloads start before the title is known: use the real one now.
-                    title = if (it.title.isBlank() || it.title.startsWith("http")) file.nameWithoutExtension else it.title,
+                    title = if (it.title.isBlank() || it.title.startsWith("http")) finalFile.nameWithoutExtension else it.title,
                 )
             }
-            notifyDone(task.copy(fileName = file.name), ok = true)
+            notifyDone(task.copy(fileName = finalFile.name), ok = true)
         } catch (e: DirectDownloader.Canceled) {
             repo.update(task.id) { it.copy(status = Status.CANCELED, progress = 0f) }
         } catch (e: YoutubeDL.CanceledException) {

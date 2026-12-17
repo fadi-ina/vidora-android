@@ -14,6 +14,8 @@ import com.vidora.app.browser.MediaType
 import com.vidora.app.data.DownloadService
 import com.vidora.app.data.DownloadTask
 import com.vidora.app.data.MediaSaver
+import com.vidora.app.data.Mp4Check
+import com.vidora.app.data.VideoRepair
 import com.vidora.app.data.PlaybackPositions
 import com.vidora.app.data.Status
 import com.vidora.app.engine.Commands
@@ -347,6 +349,41 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val fastDownload = prefs.fastDownload
     private val playback: PlaybackPositions = VidoraApp.positions(app)
     val positions: StateFlow<Map<String, PlaybackPositions.Pos>> = playback.all
+
+    /** Downloaded videos that players can't skip through, and ones being fixed right now. */
+    private val _needsFix = MutableStateFlow<Set<String>>(emptySet())
+    val needsFix = _needsFix.asStateFlow()
+    private val _fixing = MutableStateFlow<Set<String>>(emptySet())
+    val fixing = _fixing.asStateFlow()
+    private val checked = HashSet<String>()
+
+    /** Checks finished videos (a few header bytes each) for the "jump restarts the video" problem. */
+    fun checkFiles() {
+        viewModelScope.launch {
+            for (t in downloads.value.filter { VideoRepair.isVideo(it) && it.id !in checked }) {
+                checked += t.id
+                val p = VideoRepair.inspect(ctx, t.contentUri!!) ?: continue
+                if (Mp4Check.needsRepair(p)) _needsFix.update { it + t.id }
+            }
+        }
+    }
+
+    fun fixFile(task: DownloadTask) {
+        if (task.id in _fixing.value) return
+        _fixing.update { it + task.id }
+        viewModelScope.launch {
+            try {
+                val size = VideoRepair.repair(ctx, task)
+                repo.update(task.id) { it.copy(sizeBytes = size) }
+                _needsFix.update { it - task.id }
+                _messages.emit("Fixed: you can now jump anywhere in \"${task.title.take(40)}\"")
+            } catch (t: Throwable) {
+                _messages.emit("Could not fix this file: ${Engine.shortError(t)}")
+            } finally {
+                _fixing.update { it - task.id }
+            }
+        }
+    }
 
     /** Pre-loads qualities for a search result that scrolled into view. */
     fun prefetch(url: String) = Engine.prefetch(ctx, url)
