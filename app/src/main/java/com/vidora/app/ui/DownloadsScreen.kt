@@ -1,0 +1,223 @@
+package com.vidora.app.ui
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DownloadForOffline
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.vidora.app.data.DownloadTask
+import com.vidora.app.data.Status
+import com.vidora.app.engine.MediaKind
+
+private enum class Filter(val label: String) { ALL("All"), VIDEO("Videos"), MUSIC("Music") }
+
+@Composable
+fun DownloadsScreen(
+    tasks: List<DownloadTask>,
+    onCancel: (DownloadTask) -> Unit,
+    onRetry: (DownloadTask) -> Unit,
+    onRemove: (DownloadTask, Boolean) -> Unit,
+    onClearFinished: () -> Unit,
+) {
+    val context = LocalContext.current
+    var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
+    var toRemove by remember { mutableStateOf<DownloadTask?>(null) }
+    val shown = tasks.filter {
+        when (filter) {
+            Filter.ALL -> true
+            Filter.VIDEO -> it.kind == MediaKind.VIDEO
+            Filter.MUSIC -> it.kind == MediaKind.AUDIO
+        }
+    }
+
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Downloads", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (tasks.any { !it.isActive }) TextButton(onClick = onClearFinished) { Text("Clear list") }
+        }
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Filter.entries.forEach { f ->
+                FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(f.label) })
+            }
+        }
+        if (shown.isEmpty()) {
+            Column(Modifier.fillMaxSize().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(Icons.Filled.DownloadForOffline, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.outline)
+                Spacer(Modifier.height(12.dp))
+                Text("No downloads yet", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Videos are saved to Movies/Vidora and MP3s to Music/Vidora.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        } else LazyColumn(Modifier.fillMaxSize()) {
+            items(shown, key = { it.id }) { t ->
+                TaskRow(
+                    t,
+                    onOpen = { open(context, t) },
+                    onShare = { share(context, t) },
+                    onCancel = { onCancel(t) },
+                    onRetry = { onRetry(t) },
+                    onRemove = { toRemove = t },
+                )
+            }
+            item { Spacer(Modifier.height(16.dp)) }
+        }
+    }
+
+    toRemove?.let { t ->
+        var deleteFile by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { toRemove = null },
+            title = { Text("Remove download?") },
+            text = {
+                Column {
+                    Text(t.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (t.status == Status.DONE) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = deleteFile, onCheckedChange = { deleteFile = it })
+                        Text("Also delete the file from the phone")
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { onRemove(t, deleteFile); toRemove = null }) { Text("Remove") } },
+            dismissButton = { TextButton(onClick = { toRemove = null }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun TaskRow(
+    t: DownloadTask,
+    onOpen: () -> Unit,
+    onShare: () -> Unit,
+    onCancel: () -> Unit,
+    onRetry: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = t.status == Status.DONE, onClick = onOpen)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(112.dp).height(63.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF222222))) {
+            if (t.thumbnail.isNotEmpty()) AsyncImage(
+                model = t.thumbnail, contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+            if (t.kind == MediaKind.AUDIO) Icon(
+                Icons.Filled.MusicNote, null, tint = Color.White,
+                modifier = Modifier.align(Alignment.BottomStart).padding(4.dp)
+                    .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp)).padding(2.dp).size(16.dp),
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(2.dp))
+            val (line, color) = statusLine(t)
+            Text(line, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (t.status == Status.RUNNING) {
+                Spacer(Modifier.height(4.dp))
+                LinearProgressIndicator(progress = { t.progress / 100f }, modifier = Modifier.fillMaxWidth())
+            } else if (t.status == Status.CONVERTING || t.status == Status.QUEUED) {
+                Spacer(Modifier.height(4.dp))
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+        }
+        when (t.status) {
+            Status.QUEUED, Status.RUNNING, Status.CONVERTING ->
+                IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, "Cancel") }
+            Status.DONE -> {
+                IconButton(onClick = onOpen) { Icon(Icons.Filled.PlayArrow, "Play") }
+                IconButton(onClick = onShare) { Icon(Icons.Filled.Share, "Share") }
+            }
+            Status.FAILED, Status.CANCELED ->
+                IconButton(onClick = onRetry) { Icon(Icons.Filled.Refresh, "Retry") }
+        }
+        if (!t.isActive) IconButton(onClick = onRemove) { Icon(Icons.Filled.Delete, "Remove") }
+    }
+}
+
+@Composable
+private fun statusLine(t: DownloadTask): Pair<String, Color> {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    return when (t.status) {
+        Status.QUEUED -> "${t.qualityLabel} · Waiting…" to muted
+        Status.RUNNING -> listOf(t.qualityLabel, "${t.progress.toInt()}%", formatEta(t.etaSec))
+            .filter { it.isNotEmpty() }.joinToString(" · ") to MaterialTheme.colorScheme.primary
+        Status.CONVERTING -> "${t.qualityLabel} · " +
+            (if (t.kind == MediaKind.AUDIO) "Converting to MP3…" else "Finishing…") to MaterialTheme.colorScheme.primary
+        Status.DONE -> listOf(t.qualityLabel, formatBytes(t.sizeBytes)).filter { it.isNotEmpty() }.joinToString(" · ") to MaterialTheme.colorScheme.tertiary
+        Status.FAILED -> (t.error ?: "Failed") to MaterialTheme.colorScheme.error
+        Status.CANCELED -> "Canceled" to muted
+    }
+}
+
+private fun mime(t: DownloadTask) = if (t.kind == MediaKind.AUDIO) "audio/mpeg" else "video/mp4"
+
+private fun open(context: Context, t: DownloadTask) {
+    val uri = t.contentUri?.let(Uri::parse) ?: return
+    val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime(t))
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    try { context.startActivity(i) } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, "No app found to play this file", Toast.LENGTH_SHORT).show()
+    } catch (e: SecurityException) {
+        Toast.makeText(context, "The file was moved or deleted", Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun share(context: Context, t: DownloadTask) {
+    val uri = t.contentUri?.let(Uri::parse) ?: return
+    val i = Intent(Intent.ACTION_SEND).setType(mime(t)).putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    context.startActivity(Intent.createChooser(i, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
