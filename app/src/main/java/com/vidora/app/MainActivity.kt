@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
@@ -102,6 +103,14 @@ private fun AppRoot(vm: MainViewModel) {
     val browserLogin by vm.browserLogin.collectAsStateWithLifecycle()
     val clipboardDetect by vm.clipboardDetect.collectAsStateWithLifecycle()
     val clipLink by vm.clipLink.collectAsStateWithLifecycle()
+    val fastDownload by vm.fastDownload.collectAsStateWithLifecycle()
+    val deleteConsent by vm.deleteConsent.collectAsStateWithLifecycle()
+    val consentLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        vm.onDeleteConsent(it.resultCode == Activity.RESULT_OK)
+    }
+    LaunchedEffect(deleteConsent) {
+        deleteConsent?.let { consentLauncher.launch(IntentSenderRequest.Builder(it.request).build()) }
+    }
     val snackbar = remember { SnackbarHostState() }
     val browser = rememberBrowser(onFileDownload = vm::fileDownload)
     val clipboard = LocalClipboardManager.current
@@ -164,15 +173,16 @@ private fun AppRoot(vm: MainViewModel) {
                     )
                     Tab.DOWNLOADS -> DownloadsScreen(
                         tasks = downloads, onCancel = vm::cancel, onRetry = vm::retry,
-                        onRemove = vm::remove, onClearFinished = vm::clearFinished,
+                        onDelete = vm::delete, onClearFinished = vm::clearFinished,
                     )
                     Tab.SETTINGS -> SettingsScreen(
-                        s = SettingsState(engine, updating, adBlock, adList, adListUpdating, browserLogin, clipboardDetect),
+                        s = SettingsState(engine, updating, adBlock, adList, adListUpdating, browserLogin, clipboardDetect, fastDownload),
                         onUpdateEngine = vm::updateEngine,
                         onAdBlock = vm::setAdBlock,
                         onUpdateAdList = vm::updateAdList,
                         onBrowserLogin = vm::setBrowserLogin,
                         onClipboard = vm::setClipboardDetect,
+                        onFastDownload = vm::setFastDownload,
                     )
                 }
             }

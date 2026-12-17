@@ -16,12 +16,12 @@ your chosen quality, or as **MP3** audio.
 
 ## Download
 Get the APK from the [`apk/`](apk/) folder:
-- [`Vidora-1.2.0-arm64-v8a.apk`](apk/Vidora-1.2.0-arm64-v8a.apk) for almost every phone made since 2017.
-- [`Vidora-1.2.0-armeabi-v7a.apk`](apk/Vidora-1.2.0-armeabi-v7a.apk) for older phones.
+- [`Vidora-1.3.0-arm64-v8a.apk`](apk/Vidora-1.3.0-arm64-v8a.apk) for almost every phone made since 2017.
+- [`Vidora-1.3.0-armeabi-v7a.apk`](apk/Vidora-1.3.0-armeabi-v7a.apk) for older phones.
 
 On GitHub, open the file and tap **Download raw file**. Then open the APK on
-the phone and allow "Install unknown apps" when asked. Version 1.2.0 installs
-over 1.0 and 1.1 and keeps your downloads.
+the phone and allow "Install unknown apps" when asked. Version 1.3.0 installs
+over any earlier version and keeps your downloads.
 
 ## Features
 - **Search**: searches YouTube in the app, with thumbnails, duration, channel and views.
@@ -63,10 +63,21 @@ over 1.0 and 1.1 and keeps your downloads.
   that height. Lookups are faster: the engine cache is kept, YouTube is read
   with lighter settings, and a link opened again within 30 minutes is instant.
 - **MP3** at 320 / 192 / 128 kbps, converted on the phone with FFmpeg.
+- **Fast downloads (many connections)**: on by default, with a switch in Settings.
+  - Plain files are fetched over up to 16 connections at once with aria2c,
+    and streams (HLS/DASH) 8 pieces at a time.
+  - Files found on web pages are split across 8 connections by Vidora's own
+    downloader.
+  - Sites that allow only one connection still work, and if a
+    multi-connection download fails it is retried once over a single
+    connection. The Downloads list shows how many connections are in use.
 - **Downloads list**:
   - Live progress and time left, with a notification while downloading.
   - Two downloads run at once; the rest wait their turn.
   - Cancel, retry, play, share and delete; filter by Videos or Music.
+  - **Delete removes the file from the phone too**, not just from the list.
+    If Android asks for permission (for example after reinstalling), a
+    system prompt appears. "Clear list" only tidies the list; files stay.
 - Files are saved to **Movies/Vidora** (MP4) and **Music/Vidora** (MP3), so
   they appear in the Gallery and in music players. No storage permission is
   needed on Android 10 and later.
@@ -76,7 +87,7 @@ over 1.0 and 1.1 and keeps your downloads.
 ## How it works
 | Layer | Files |
 |---|---|
-| Engine: yt-dlp + Python + FFmpeg + QuickJS, bundled by [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) 0.18.1 | `engine/Engine.kt`, `engine/Commands.kt`, `engine/Parsers.kt` |
+| Engine: yt-dlp + Python + FFmpeg + QuickJS + aria2c, bundled by [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) 0.18.1 | `engine/Engine.kt`, `engine/Commands.kt`, `engine/Parsers.kt` |
 | Download queue: a foreground service, with the list kept in a JSON file | `data/DownloadService.kt`, `data/DownloadRepository.kt`, `data/DownloadTask.kt` |
 | Saving to the phone's public Movies and Music folders | `data/MediaSaver.kt` |
 | Browser: ad blocking, finding and checking videos on a page, sign-in for downloads | `browser/AdRules.kt`, `browser/AdBlocker.kt`, `browser/MediaRules.kt`, `browser/MediaProbe.kt`, `browser/CookieFile.kt`, `data/DirectDownloader.kt` |

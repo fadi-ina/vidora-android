@@ -294,10 +294,32 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun retry(task: DownloadTask) { repo.retry(task.id); DownloadService.start(ctx) }
 
-    fun remove(task: DownloadTask, deleteFile: Boolean) {
+    /** Android's "allow Vidora to delete this file?" prompt, shown by the activity. */
+    data class DeleteConsent(val taskId: String, val request: android.content.IntentSender)
+    private val _deleteConsent = MutableStateFlow<DeleteConsent?>(null)
+    val deleteConsent = _deleteConsent.asStateFlow()
+
+    /** Removes the download from the list and deletes its file from the phone. */
+    fun delete(task: DownloadTask) {
         if (task.isActive) DownloadService.cancel(ctx, task.id)
-        if (deleteFile && task.status == Status.DONE) task.contentUri?.let { MediaSaver.delete(ctx, it) }
-        repo.remove(task.id)
+        val uri = task.contentUri
+        if (task.status != Status.DONE || uri == null) { repo.remove(task.id); return }
+        try {
+            when (val r = MediaSaver.delete(ctx, uri)) {
+                MediaSaver.DeleteResult.Deleted -> { repo.remove(task.id); _messages.tryEmit("Deleted from your phone") }
+                MediaSaver.DeleteResult.AlreadyGone -> { repo.remove(task.id); _messages.tryEmit("The file was already gone; removed from the list") }
+                is MediaSaver.DeleteResult.NeedsConsent -> _deleteConsent.value = DeleteConsent(task.id, r.request)
+            }
+        } catch (t: Throwable) {
+            _messages.tryEmit("Could not delete the file: ${t.message}")
+        }
+    }
+
+    fun onDeleteConsent(granted: Boolean) {
+        val c = _deleteConsent.value ?: return
+        _deleteConsent.value = null
+        if (granted) { repo.remove(c.taskId); _messages.tryEmit("Deleted from your phone") }
+        else _messages.tryEmit("The file was kept")
     }
 
     fun clearFinished() = repo.clearFinished()
@@ -314,6 +336,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setBrowserLogin(on: Boolean) = prefs.setBrowserLogin(on)
+    val fastDownload = prefs.fastDownload
+    fun setFastDownload(on: Boolean) = prefs.setFastDownload(on)
     fun setClipboardDetect(on: Boolean) { prefs.setClipboard(on); if (!on) _clipLink.value = null }
 
     fun updateAdList() {

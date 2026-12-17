@@ -77,13 +77,13 @@ class ScreenshotTest {
     @Test fun downloads() = shot {
         DownloadsScreen(
             tasks = listOf(
-                DownloadTask("1", "u", "Wild Iraq: the marshes of the south", "", MediaKind.VIDEO, 720, Status.RUNNING, progress = 46f, etaSec = 83),
+                DownloadTask("1", "u", "Wild Iraq: the marshes of the south", "", MediaKind.VIDEO, 720, Status.RUNNING, progress = 46f, etaSec = 83, connections = 16),
                 DownloadTask("2", "u", "Relaxing oud music for studying", "", MediaKind.AUDIO, 192, Status.CONVERTING, progress = 100f),
                 DownloadTask("3", "u", "Top 10 football goals of the week", "", MediaKind.VIDEO, 1080, Status.DONE, progress = 100f, sizeBytes = 84_000_000, contentUri = "content://x"),
                 DownloadTask("4", "u", "Morning Quran recitation", "", MediaKind.AUDIO, 320, Status.DONE, progress = 100f, sizeBytes = 9_400_000, contentUri = "content://y"),
                 DownloadTask("5", "u", "Private clip", "", MediaKind.VIDEO, 480, Status.FAILED, error = "This video is private"),
             ),
-            onCancel = {}, onRetry = {}, onRemove = { _, _ -> }, onClearFinished = {},
+            onCancel = {}, onRetry = {}, onDelete = {}, onClearFinished = {},
         )
     }
 

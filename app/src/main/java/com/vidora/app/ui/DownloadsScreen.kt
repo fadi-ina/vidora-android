@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,12 +64,13 @@ fun DownloadsScreen(
     tasks: List<DownloadTask>,
     onCancel: (DownloadTask) -> Unit,
     onRetry: (DownloadTask) -> Unit,
-    onRemove: (DownloadTask, Boolean) -> Unit,
+    onDelete: (DownloadTask) -> Unit,
     onClearFinished: () -> Unit,
 ) {
     val context = LocalContext.current
     var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
     var toRemove by remember { mutableStateOf<DownloadTask?>(null) }
+    var confirmClear by remember { mutableStateOf(false) }
     val shown = tasks.filter {
         when (filter) {
             Filter.ALL -> true
@@ -82,7 +82,7 @@ fun DownloadsScreen(
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Downloads", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            if (tasks.any { !it.isActive }) TextButton(onClick = onClearFinished) { Text("Clear list") }
+            if (tasks.any { !it.isActive }) TextButton(onClick = { confirmClear = true }) { Text("Clear list") }
         }
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Filter.entries.forEach { f ->
@@ -115,23 +115,30 @@ fun DownloadsScreen(
     }
 
     toRemove?.let { t ->
-        var deleteFile by remember { mutableStateOf(false) }
+        val done = t.status == Status.DONE
         AlertDialog(
             onDismissRequest = { toRemove = null },
-            title = { Text("Remove download?") },
+            title = { Text(if (done) "Delete this ${if (t.kind == MediaKind.AUDIO) "song" else "video"}?" else "Remove from the list?") },
             text = {
                 Column {
-                    Text(t.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (t.status == Status.DONE) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = deleteFile, onCheckedChange = { deleteFile = it })
-                        Text("Also delete the file from the phone")
+                    Text(t.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
+                    if (done) {
+                        Spacer(Modifier.height(6.dp))
+                        Text("The file will be deleted from your phone's storage.")
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { onRemove(t, deleteFile); toRemove = null }) { Text("Remove") } },
+            confirmButton = { TextButton(onClick = { onDelete(t); toRemove = null }) { Text(if (done) "Delete" else "Remove") } },
             dismissButton = { TextButton(onClick = { toRemove = null }) { Text("Cancel") } },
         )
     }
+    if (confirmClear) AlertDialog(
+        onDismissRequest = { confirmClear = false },
+        title = { Text("Clear the list?") },
+        text = { Text("Finished, failed and canceled items are removed from this list. Your downloaded files stay on the phone. To delete a file, use its delete button.") },
+        confirmButton = { TextButton(onClick = { onClearFinished(); confirmClear = false }) { Text("Clear list") } },
+        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+    )
 }
 
 @Composable
@@ -183,7 +190,7 @@ private fun TaskRow(
             Status.FAILED, Status.CANCELED ->
                 IconButton(onClick = onRetry) { Icon(Icons.Filled.Refresh, "Retry") }
         }
-        if (!t.isActive) IconButton(onClick = onRemove) { Icon(Icons.Filled.Delete, "Remove") }
+        if (!t.isActive) IconButton(onClick = onRemove) { Icon(Icons.Filled.Delete, if (t.status == Status.DONE) "Delete file" else "Remove") }
     }
 }
 
@@ -192,7 +199,10 @@ private fun statusLine(t: DownloadTask): Pair<String, Color> {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     return when (t.status) {
         Status.QUEUED -> "${t.qualityLabel} · Waiting…" to muted
-        Status.RUNNING -> listOf(t.qualityLabel, "${t.progress.toInt()}%", formatEta(t.etaSec))
+        Status.RUNNING -> listOf(
+            t.qualityLabel, "${t.progress.toInt()}%", formatEta(t.etaSec),
+            if (t.connections > 1) "${t.connections} connections" else "",
+        )
             .filter { it.isNotEmpty() }.joinToString(" · ") to MaterialTheme.colorScheme.primary
         Status.CONVERTING -> "${t.qualityLabel} · " +
             (if (t.kind == MediaKind.AUDIO) "Converting to MP3…" else "Finishing…") to MaterialTheme.colorScheme.primary

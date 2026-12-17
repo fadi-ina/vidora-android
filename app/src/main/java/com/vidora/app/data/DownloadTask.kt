@@ -16,6 +16,8 @@ data class DownloadTask(
     val status: Status = Status.QUEUED,
     val progress: Float = 0f,
     val etaSec: Long = -1,
+    /** Connections in use right now (in memory only). */
+    val connections: Int = 0,
     val error: String? = null,
     val contentUri: String? = null,
     val fileName: String? = null,

@@ -15,8 +15,8 @@ android {
         applicationId = "com.vidora.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
     }
 
     // One APK per CPU type keeps the download small (the engine ships
@@ -59,6 +59,8 @@ android {
 dependencies {
     implementation("io.github.junkfood02.youtubedl-android:library:$ytdlVersion")
     implementation("io.github.junkfood02.youtubedl-android:ffmpeg:$ytdlVersion")
+    // aria2c: downloads one file over many connections at once (when the site allows it)
+    implementation("io.github.junkfood02.youtubedl-android:aria2c:$ytdlVersion")
 
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.activity:activity-compose:1.10.1")

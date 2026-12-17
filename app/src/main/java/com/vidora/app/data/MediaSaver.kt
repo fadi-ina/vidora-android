@@ -73,7 +73,33 @@ object MediaSaver {
         }
     }
 
-    fun delete(context: Context, uri: String) {
-        runCatching { context.contentResolver.delete(Uri.parse(uri), null, null) }
+    sealed interface DeleteResult {
+        /** The file was deleted. */
+        data object Deleted : DeleteResult
+        /** The file was already gone (deleted or moved by another app). */
+        data object AlreadyGone : DeleteResult
+        /** Android asks the user to confirm (files Vidora no longer "owns", e.g. after reinstalling). */
+        class NeedsConsent(val request: android.content.IntentSender) : DeleteResult
+    }
+
+    fun delete(context: Context, uriString: String): DeleteResult {
+        val uri = Uri.parse(uriString)
+        if (uri.scheme == "file") {
+            val f = File(uri.path ?: return DeleteResult.AlreadyGone)
+            return if (!f.exists()) DeleteResult.AlreadyGone
+            else if (f.delete()) DeleteResult.Deleted else throw IllegalStateException("Could not delete ${f.name}")
+        }
+        val resolver = context.contentResolver
+        return try {
+            if (resolver.delete(uri, null, null) > 0) DeleteResult.Deleted else DeleteResult.AlreadyGone
+        } catch (e: SecurityException) {
+            when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
+                    DeleteResult.NeedsConsent(MediaStore.createDeleteRequest(resolver, listOf(uri)).intentSender)
+                Build.VERSION.SDK_INT == Build.VERSION_CODES.Q && e is android.app.RecoverableSecurityException ->
+                    DeleteResult.NeedsConsent(e.userAction.actionIntent.intentSender)
+                else -> throw e
+            }
+        }
     }
 }

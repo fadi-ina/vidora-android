@@ -67,11 +67,12 @@ class DownloadRepository(private val context: Context) {
         mutate { list -> list.map { if (it.id == id) block(it) else it } }
 
     /** Progress updates are frequent: keep them in memory only. */
-    fun updateProgress(id: String, progress: Float, eta: Long, converting: Boolean) {
+    fun updateProgress(id: String, progress: Float, eta: Long, converting: Boolean, connections: Int = 0) {
         _tasks.update { list ->
             list.map {
                 if (it.id == id && it.isActive) it.copy(
                     progress = progress, etaSec = eta,
+                    connections = if (connections > 0) connections else it.connections,
                     status = if (converting) Status.CONVERTING else Status.RUNNING,
                 ) else it
             }

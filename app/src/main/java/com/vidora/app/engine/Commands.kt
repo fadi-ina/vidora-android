@@ -36,6 +36,20 @@ object Commands {
         e.userAgent?.let { add("--user-agent" to it) }
     }
 
+    /** Number of stream pieces fetched at the same time (HLS/DASH). */
+    const val PARALLEL_FRAGMENTS = 8
+
+    /**
+     * Many connections at once: aria2c (16 connections, as yt-dlp sets it) for plain
+     * files, yt-dlp's own parallel fragments for HLS/DASH streams. Sites that allow only
+     * one connection simply get one.
+     */
+    fun multiConnectionArgs(): List<Pair<String, String?>> = listOf(
+        "--downloader" to "libaria2c.so",
+        "--downloader" to "dash,m3u8:native",
+        "--concurrent-fragments" to PARALLEL_FRAGMENTS.toString(),
+    )
+
     /** A file name that is valid on Android and safe inside a yt-dlp template. */
     fun safeFileName(name: String): String {
         val cleaned = name.replace(Regex("""[\\/:*?"<>|\u0000-\u001f]"""), " ")
@@ -49,6 +63,7 @@ object Commands {
         quality: Int?,
         outDir: String,
         extras: Extras = Extras(),
+        multiConnection: Boolean = false,
     ): List<Pair<String, String?>> {
         val name = extras.outName?.let { safeFileName(it) } ?: "%(title).100B"
         val common = listOf(
@@ -57,7 +72,7 @@ object Commands {
             "--windows-filenames" to null,
             "--no-part" to null,
             "-o" to "$outDir/$name.%(ext)s",
-        ) + extraArgs(extras)
+        ) + extraArgs(extras) + if (multiConnection) multiConnectionArgs() else emptyList()
         val specific = when (kind) {
             MediaKind.VIDEO -> listOf(
                 "-f" to videoFormat(quality),

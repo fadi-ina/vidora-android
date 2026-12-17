@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -50,6 +51,7 @@ data class SettingsState(
     val adListUpdating: Boolean,
     val browserLogin: Boolean,
     val clipboard: Boolean,
+    val fastDownload: Boolean = true,
 )
 
 @Composable
@@ -60,6 +62,7 @@ fun SettingsScreen(
     onUpdateAdList: () -> Unit,
     onBrowserLogin: (Boolean) -> Unit,
     onClipboard: (Boolean) -> Unit,
+    onFastDownload: (Boolean) -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Text("Settings", style = MaterialTheme.typography.titleLarge)
@@ -87,6 +90,15 @@ fun SettingsScreen(
                     Text(if (s.adListUpdating) "Updating…" else "Update list")
                 }
             }
+        }
+        Spacer(Modifier.height(12.dp))
+        SettingCard {
+            ToggleItem(
+                Icons.Filled.Speed, "Fast downloads (many connections)",
+                "Downloads each file over up to 16 connections at once when the website allows it, " +
+                    "and stream pieces 8 at a time. Websites that allow only one connection still work.",
+                s.fastDownload, onFastDownload,
+            )
         }
         Spacer(Modifier.height(12.dp))
         SettingCard {

@@ -18,6 +18,10 @@ class Prefs(context: Context) {
     private val _clipboard = MutableStateFlow(sp.getBoolean(KEY_CLIP, true))
     val clipboard: StateFlow<Boolean> = _clipboard.asStateFlow()
 
+    private val _fast = MutableStateFlow(sp.getBoolean(KEY_FAST, true))
+    val fastDownload: StateFlow<Boolean> = _fast.asStateFlow()
+    fun setFastDownload(on: Boolean) { sp.edit().putBoolean(KEY_FAST, on).apply(); _fast.value = on }
+
     fun setAdBlock(on: Boolean) { sp.edit().putBoolean(KEY_ADBLOCK, on).apply(); _adBlock.value = on }
     fun setBrowserLogin(on: Boolean) { sp.edit().putBoolean(KEY_LOGIN, on).apply(); _browserLogin.value = on }
     fun setClipboard(on: Boolean) { sp.edit().putBoolean(KEY_CLIP, on).apply(); _clipboard.value = on }
@@ -31,5 +35,6 @@ class Prefs(context: Context) {
         const val KEY_LOGIN = "browser_login"
         const val KEY_CLIP = "clipboard_detect"
         const val KEY_LAST_CLIP = "last_clip"
+        const val KEY_FAST = "fast_download"
     }
 }

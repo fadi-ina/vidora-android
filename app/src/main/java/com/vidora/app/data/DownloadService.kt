@@ -44,6 +44,8 @@ class DownloadService : Service() {
         private const val MAX_PARALLEL = 2
         private const val ACTION_CANCEL = "com.vidora.app.CANCEL"
         private const val EXTRA_ID = "id"
+        /** aria2c progress lines report open connections as "CN:16". */
+        private val CONNECTIONS = Regex("""CN:(\d+)""")
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java))
@@ -120,11 +122,13 @@ class DownloadService : Service() {
                 Engine.download(
                     context = this, processId = task.id, url = task.url,
                     kind = task.kind, quality = task.quality, workDir = workDir, extras = extras,
+                    multiConnection = VidoraApp.prefs(this).fastDownload.value,
                 ) { p, eta, line ->
                     if (repo.get(task.id)?.status == Status.CANCELED) Engine.cancel(task.id)
                     val converting = line.contains("[ExtractAudio]") || line.contains("[Merger]") ||
                         line.contains("[VideoConvertor]") || line.contains("[Metadata]")
-                    repo.updateProgress(task.id, p.coerceIn(0f, 100f), eta, converting)
+                    val conns = CONNECTIONS.find(line)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+                    repo.updateProgress(task.id, p.coerceIn(0f, 100f), eta, converting, conns)
                 }
             }
             if (repo.get(task.id)?.status == Status.CANCELED) return
@@ -165,8 +169,9 @@ class DownloadService : Service() {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             DirectDownloader.download(
                 task.url, task.referer, task.userAgent, raw,
+                connections = if (VidoraApp.prefs(this@DownloadService).fastDownload.value) 8 else 1,
                 isCanceled = { repo.get(task.id)?.status == Status.CANCELED },
-            ) { p, eta -> repo.updateProgress(task.id, p, eta, converting = false) }
+            ) { p, eta, conns -> repo.updateProgress(task.id, p, eta, converting = false, connections = conns) }
         }
         if (task.kind == MediaKind.VIDEO) return raw
         repo.updateProgress(task.id, 100f, -1, converting = true)

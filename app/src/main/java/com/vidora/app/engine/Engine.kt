@@ -2,6 +2,7 @@ package com.vidora.app.engine
 
 import android.content.Context
 import android.util.Log
+import com.yausername.aria2c.Aria2c
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
@@ -35,6 +36,7 @@ object Engine {
 
     private val initLock = Mutex()
     @Volatile private var cacheDir: String? = null
+    @Volatile private var aria2Ready = false
 
     /** Recently read links, so opening the same video again is instant. */
     private val infoCache = object : LinkedHashMap<String, Pair<Long, MediaInfo>>(32, 0.75f, true) {
@@ -54,6 +56,9 @@ object Engine {
             try {
                 YoutubeDL.getInstance().init(context.applicationContext)
                 FFmpeg.getInstance().init(context.applicationContext)
+                runCatching { Aria2c.getInstance().init(context.applicationContext) }
+                    .onSuccess { aria2Ready = true }
+                    .onFailure { Log.w(TAG, "aria2c unavailable, using single-connection downloads", it) }
                 cacheDir = File(context.filesDir, "ytdlp-cache").apply { mkdirs() }.absolutePath
                 initialized = true
                 _state.value = State.Ready(version(context))
@@ -175,21 +180,33 @@ object Engine {
         quality: Int?,
         workDir: File,
         extras: Commands.Extras = Commands.Extras(),
+        multiConnection: Boolean = true,
         onProgress: (Float, Long, String) -> Unit,
     ): File = withContext(Dispatchers.IO) {
         awaitReady(context)
-        workDir.mkdirs()
-        val req = YoutubeDLRequest(url).withCache()
-        Commands.downloadArgs(kind, quality, workDir.absolutePath, extras).forEach { (k, v) ->
-            if (v == null) req.addOption(k) else req.addOption(k, v)
+        fun attempt(multi: Boolean): File {
+            workDir.deleteRecursively()
+            workDir.mkdirs()
+            val req = YoutubeDLRequest(url).withCache()
+            Commands.downloadArgs(kind, quality, workDir.absolutePath, extras, multi).forEach { (k, v) ->
+                if (v == null) req.addOption(k) else req.addOption(k, v)
+            }
+            YoutubeDL.getInstance().execute(req, processId) { p, eta, line -> onProgress(p, eta, line) }
+            val wanted = if (kind == MediaKind.AUDIO) "mp3" else null
+            return workDir.listFiles()
+                ?.filter { it.isFile && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") && !it.name.endsWith(".aria2") }
+                ?.filter { wanted == null || it.extension.equals(wanted, true) }
+                ?.maxByOrNull { it.length() }
+                ?: throw IllegalStateException("Download finished but no file was produced")
         }
-        YoutubeDL.getInstance().execute(req, processId) { p, eta, line -> onProgress(p, eta, line) }
-        val wanted = if (kind == MediaKind.AUDIO) "mp3" else null
-        workDir.listFiles()
-            ?.filter { it.isFile && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") }
-            ?.filter { wanted == null || it.extension.equals(wanted, true) }
-            ?.maxByOrNull { it.length() }
-            ?: throw IllegalStateException("Download finished but no file was produced")
+        val multi = multiConnection && aria2Ready
+        try {
+            attempt(multi)
+        } catch (t: Throwable) {
+            if (!multi || t is YoutubeDL.CanceledException) throw t
+            Log.w(TAG, "multi-connection download failed, retrying with one connection", t)
+            attempt(false)
+        }
     }
 
     /** First "ERROR:" line of a yt-dlp failure, shortened for display. */
