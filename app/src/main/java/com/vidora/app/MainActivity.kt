@@ -104,6 +104,7 @@ private fun AppRoot(vm: MainViewModel) {
     val clipboardDetect by vm.clipboardDetect.collectAsStateWithLifecycle()
     val clipLink by vm.clipLink.collectAsStateWithLifecycle()
     val fastDownload by vm.fastDownload.collectAsStateWithLifecycle()
+    val positions by vm.positions.collectAsStateWithLifecycle()
     val deleteConsent by vm.deleteConsent.collectAsStateWithLifecycle()
     val consentLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         vm.onDeleteConsent(it.resultCode == Activity.RESULT_OK)
@@ -164,6 +165,7 @@ private fun AppRoot(vm: MainViewModel) {
                         onOpenSite = vm::openInBrowser,
                         onDownload = { vm.openSheet(it.url, it.title, it.thumbnail, it.durationSec) },
                         clipLink = clipLink, onUseClip = vm::useClip, onDismissClip = vm::dismissClip,
+                        onResultVisible = { vm.prefetch(it.url) },
                     )
                     Tab.BROWSER -> BrowserScreen(
                         holder = browser, adBlock = adBlock, requestedUrl = browserUrl,
@@ -175,6 +177,7 @@ private fun AppRoot(vm: MainViewModel) {
                     Tab.DOWNLOADS -> DownloadsScreen(
                         tasks = downloads, onCancel = vm::cancel, onRetry = vm::retry,
                         onDelete = vm::delete, onClearFinished = vm::clearFinished,
+                        positions = positions,
                     )
                     Tab.SETTINGS -> SettingsScreen(
                         s = SettingsState(engine, updating, adBlock, adList, adListUpdating, browserLogin, clipboardDetect, fastDownload),

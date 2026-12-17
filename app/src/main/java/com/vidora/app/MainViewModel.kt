@@ -14,6 +14,7 @@ import com.vidora.app.browser.MediaType
 import com.vidora.app.data.DownloadService
 import com.vidora.app.data.DownloadTask
 import com.vidora.app.data.MediaSaver
+import com.vidora.app.data.PlaybackPositions
 import com.vidora.app.data.Status
 import com.vidora.app.engine.Commands
 import com.vidora.app.engine.Engine
@@ -313,7 +314,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (task.status != Status.DONE || uri == null) { repo.remove(task.id); return }
         try {
             when (val r = MediaSaver.delete(ctx, uri)) {
-                MediaSaver.DeleteResult.Deleted -> { repo.remove(task.id); _messages.tryEmit("Deleted from your phone") }
+                MediaSaver.DeleteResult.Deleted -> { playback.clear(uri); repo.remove(task.id); _messages.tryEmit("Deleted from your phone") }
                 MediaSaver.DeleteResult.AlreadyGone -> { repo.remove(task.id); _messages.tryEmit("The file was already gone; removed from the list") }
                 is MediaSaver.DeleteResult.NeedsConsent -> _deleteConsent.value = DeleteConsent(task.id, r.request)
             }
@@ -344,6 +345,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setBrowserLogin(on: Boolean) = prefs.setBrowserLogin(on)
     val fastDownload = prefs.fastDownload
+    private val playback: PlaybackPositions = VidoraApp.positions(app)
+    val positions: StateFlow<Map<String, PlaybackPositions.Pos>> = playback.all
+
+    /** Pre-loads qualities for a search result that scrolled into view. */
+    fun prefetch(url: String) = Engine.prefetch(ctx, url)
     fun setFastDownload(on: Boolean) = prefs.setFastDownload(on)
     fun setClipboardDetect(on: Boolean) { prefs.setClipboard(on); if (!on) _clipLink.value = null }
 

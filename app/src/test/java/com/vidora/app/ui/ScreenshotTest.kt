@@ -84,6 +84,7 @@ class ScreenshotTest {
                 DownloadTask("5", "u", "Private clip", "", MediaKind.VIDEO, 480, Status.FAILED, error = "This video is private"),
             ),
             onCancel = {}, onRetry = {}, onDelete = {}, onClearFinished = {},
+            positions = mapOf("content://x" to com.vidora.app.data.PlaybackPositions.Pos(754_000, 2_100_000)),
         )
     }
 

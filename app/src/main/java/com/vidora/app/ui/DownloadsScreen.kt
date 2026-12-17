@@ -1,6 +1,5 @@
 package com.vidora.app.ui
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -54,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.vidora.app.data.DownloadTask
+import com.vidora.app.data.PlaybackPositions
 import com.vidora.app.data.Status
 import com.vidora.app.engine.MediaKind
 
@@ -66,6 +66,7 @@ fun DownloadsScreen(
     onRetry: (DownloadTask) -> Unit,
     onDelete: (DownloadTask) -> Unit,
     onClearFinished: () -> Unit,
+    positions: Map<String, PlaybackPositions.Pos> = emptyMap(),
 ) {
     val context = LocalContext.current
     var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
@@ -102,7 +103,7 @@ fun DownloadsScreen(
         } else LazyColumn(Modifier.fillMaxSize()) {
             items(shown, key = { it.id }) { t ->
                 TaskRow(
-                    t,
+                    t, t.contentUri?.let { positions[it] },
                     onOpen = { open(context, t) },
                     onShare = { share(context, t) },
                     onCancel = { onCancel(t) },
@@ -144,6 +145,7 @@ fun DownloadsScreen(
 @Composable
 private fun TaskRow(
     t: DownloadTask,
+    watched: PlaybackPositions.Pos?,
     onOpen: () -> Unit,
     onShare: () -> Unit,
     onCancel: () -> Unit,
@@ -160,6 +162,12 @@ private fun TaskRow(
                 model = t.thumbnail, contentDescription = null, contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
             )
+            if (watched != null && t.status == Status.DONE) LinearProgressIndicator(
+                progress = { watched.fraction },
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp),
+                color = MaterialTheme.colorScheme.secondary, trackColor = Color.Black.copy(alpha = 0.5f),
+                drawStopIndicator = {},
+            )
             if (t.kind == MediaKind.AUDIO) Icon(
                 Icons.Filled.MusicNote, null, tint = Color.White,
                 modifier = Modifier.align(Alignment.BottomStart).padding(4.dp)
@@ -170,7 +178,9 @@ private fun TaskRow(
         Column(Modifier.weight(1f)) {
             Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))
-            val (line, color) = statusLine(t)
+            val (line0, color) = statusLine(t)
+            val line = if (watched != null && t.status == Status.DONE)
+                "$line0 · stopped at ${formatDuration(watched.positionMs / 1000)}" else line0
             Text(line, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (t.status == Status.RUNNING) {
                 Spacer(Modifier.height(4.dp))
@@ -215,14 +225,9 @@ private fun statusLine(t: DownloadTask): Pair<String, Color> {
 private fun mime(t: DownloadTask) = if (t.kind == MediaKind.AUDIO) "audio/mpeg" else "video/mp4"
 
 private fun open(context: Context, t: DownloadTask) {
-    val uri = t.contentUri?.let(Uri::parse) ?: return
-    val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime(t))
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-    try { context.startActivity(i) } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "No app found to play this file", Toast.LENGTH_SHORT).show()
-    } catch (e: SecurityException) {
-        Toast.makeText(context, "The file was moved or deleted", Toast.LENGTH_SHORT).show()
-    }
+    val uri = t.contentUri ?: return
+    // Built-in player: seeking, and it continues where you stopped.
+    com.vidora.app.PlayerActivity.start(context, uri, t.title, mime(t))
 }
 
 private fun share(context: Context, t: DownloadTask) {

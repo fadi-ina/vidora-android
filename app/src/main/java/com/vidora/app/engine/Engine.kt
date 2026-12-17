@@ -151,11 +151,20 @@ object Engine {
     }
 
     /** Looks a link up in the background so the download sheet opens with sizes ready. */
+    private val waiting = ArrayDeque<String>()
+
     fun prefetch(context: Context, url: String) {
         if (cachedInfo(url) != null || synchronized(inflight) { url in inflight }) return
+        synchronized(waiting) {
+            if (url in waiting) return
+            waiting.addLast(url)
+            // Only the newest few wait; older ones (scrolled past) are dropped.
+            while (waiting.size > 4) waiting.removeFirst()
+        }
         lookupScope.launch {
             prefetchGate.withPermit {
-                if (cachedInfo(url) == null) runCatching { info(context, url) }
+                val still = synchronized(waiting) { waiting.remove(url) }
+                if (still && cachedInfo(url) == null) runCatching { info(context, url) }
             }
         }
     }
@@ -216,22 +225,30 @@ object Engine {
 
     /** Converts an already-downloaded media file to MP3 with yt-dlp + FFmpeg. */
     suspend fun convertToMp3(context: Context, processId: String, src: File, outDir: File, kbps: Int, name: String): File =
-        withContext(Dispatchers.IO) {
-            awaitReady(context)
-            outDir.mkdirs()
-            val req = YoutubeDLRequest("file://" + src.absolutePath)
-                .addOption("--enable-file-urls")
-                .addOption("--no-part")
-                .addOption("-o", "${outDir.absolutePath}/${Commands.safeFileName(name)}.%(ext)s")
-                .addOption("-f", "ba/b")
-                .addOption("-x")
-                .addOption("--audio-format", "mp3")
-                .addOption("--audio-quality", "${kbps}K")
-                .withCache()
-            YoutubeDL.getInstance().execute(req, processId, null)
-            outDir.listFiles()?.firstOrNull { it.extension.equals("mp3", true) }
-                ?: throw IllegalStateException("MP3 conversion produced no file")
-        }
+        processLocal(context, processId, src, outDir, name, listOf(
+            "-f" to "ba/b", "-x" to null, "--audio-format" to "mp3", "--audio-quality" to "${kbps}K",
+        ), "mp3")
+
+    /** Rewrites a downloaded video as a normal, seekable MP4 (index first, no fragments). */
+    suspend fun makeSeekable(context: Context, processId: String, src: File, outDir: File, name: String): File =
+        processLocal(context, processId, src, outDir, name, listOf("--remux-video" to "mp4") + Commands.SEEKABLE_MP4, null)
+
+    private suspend fun processLocal(
+        context: Context, processId: String, src: File, outDir: File, name: String,
+        args: List<Pair<String, String?>>, ext: String?,
+    ): File = withContext(Dispatchers.IO) {
+        awaitReady(context)
+        outDir.mkdirs()
+        val req = YoutubeDLRequest("file://" + src.absolutePath)
+            .addOption("--enable-file-urls")
+            .addOption("--no-part")
+            .addOption("-o", "${outDir.absolutePath}/${Commands.safeFileName(name)}.%(ext)s")
+            .withCache()
+        args.forEach { (k, v) -> if (v == null) req.addOption(k) else req.addOption(k, v) }
+        YoutubeDL.getInstance().execute(req, processId, null)
+        outDir.listFiles()?.filter { it.isFile && (ext == null || it.extension.equals(ext, true)) }?.maxByOrNull { it.length() }
+            ?: throw IllegalStateException("Processing produced no file")
+    }
 
     /**
      * Downloads into [workDir] and returns the finished file. [onProgress]

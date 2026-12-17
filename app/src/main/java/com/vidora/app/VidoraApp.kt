@@ -7,6 +7,7 @@ import android.content.Context
 import android.os.Build
 import com.vidora.app.browser.AdBlocker
 import com.vidora.app.data.DownloadRepository
+import com.vidora.app.data.PlaybackPositions
 import com.vidora.app.data.Prefs
 import com.vidora.app.data.DownloadService
 import com.vidora.app.engine.Engine
@@ -22,11 +23,14 @@ class VidoraApp : Application() {
         private set
     lateinit var settings: Prefs
         private set
+    lateinit var positions: PlaybackPositions
+        private set
 
     override fun onCreate() {
         super.onCreate()
         repository = DownloadRepository(this)
         settings = Prefs(this)
+        positions = PlaybackPositions(this)
         createChannels()
         appScope.launch(Dispatchers.IO) { AdBlocker.load(this@VidoraApp) }
         appScope.launch {
@@ -53,5 +57,8 @@ class VidoraApp : Application() {
 
         fun prefs(context: Context): Prefs =
             (context.applicationContext as VidoraApp).settings
+
+        fun positions(context: Context): PlaybackPositions =
+            (context.applicationContext as VidoraApp).positions
     }
 }

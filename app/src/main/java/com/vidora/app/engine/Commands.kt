@@ -36,6 +36,15 @@ object Commands {
         e.userAgent?.let { add("--user-agent" to it) }
     }
 
+    /**
+     * Rewrites the finished MP4 as a normal (not fragmented) file with its index at the
+     * front, so every player can jump forward/back. Verified with ffmpeg on a fragmented file.
+     */
+    val SEEKABLE_MP4: List<Pair<String, String?>> = listOf(
+        "--embed-metadata" to null,
+        "--postprocessor-args" to "Metadata:-movflags +faststart",
+    )
+
     /** Number of stream pieces fetched at the same time (HLS/DASH). */
     const val PARALLEL_FRAGMENTS = 8
 
@@ -77,7 +86,7 @@ object Commands {
             MediaKind.VIDEO -> listOf(
                 "-f" to videoFormat(quality),
                 "--merge-output-format" to "mp4",
-            )
+            ) + SEEKABLE_MP4
             MediaKind.AUDIO -> listOf(
                 "-f" to "ba/b",
                 "-x" to null,
@@ -90,11 +99,12 @@ object Commands {
     }
 
     /**
-     * Fastest YouTube lookup: a client whose formats need no JavaScript, so the slow
-     * on-phone JavaScript solver is skipped. Desktop test: all 8 heights 144p-2160p with sizes.
-     * Used only to list qualities; downloads use yt-dlp's normal clients.
+     * Fastest YouTube lookup, used with JavaScript switched off: yt-dlp then uses only its
+     * clients that need no JavaScript, and skips the watch-page and config requests.
+     * Desktop test (yt-dlp 2026.12.12): all 8 heights 144p-2160p with sizes in 2.8 s.
+     * (1.4.0 named the client "android_sdkless", which this yt-dlp ignores as unsupported.)
      */
-    const val YOUTUBE_NOJS_INFO = "youtube:player_client=android_sdkless;skip=hls,dash,translated_subs"
+    const val YOUTUBE_NOJS_INFO = "youtube:skip=hls,dash,translated_subs;player_skip=webpage,configs"
 
     /** Quicker YouTube lookup with the same quality list (measured: ~5.3 s -> ~3.7 s on desktop). */
     const val YOUTUBE_FAST_INFO = "youtube:skip=hls,dash,translated_subs;player_skip=configs"

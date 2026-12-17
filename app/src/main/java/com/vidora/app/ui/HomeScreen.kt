@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,6 +96,7 @@ fun HomeScreen(
     clipLink: String? = null,
     onUseClip: () -> Unit = {},
     onDismissClip: () -> Unit = {},
+    onResultVisible: (SearchItem) -> Unit = {},
 ) {
     var text by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
@@ -195,7 +197,11 @@ fun HomeScreen(
             }
             is SearchState.Results -> {
                 item { SectionTitle("Results for \"${state.query}\"") }
-                items(state.items, key = { it.id }) { ResultCard(it) { onDownload(it) } }
+                items(state.items, key = { it.id }) {
+                    // Pre-load qualities as results come into view (one lookup at a time).
+                    LaunchedEffect(it.id) { onResultVisible(it) }
+                    ResultCard(it) { onDownload(it) }
+                }
             }
         }
         item { Spacer(Modifier.height(24.dp)) }

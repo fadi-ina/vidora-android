@@ -173,8 +173,11 @@ class DownloadService : Service() {
                 isCanceled = { repo.get(task.id)?.status == Status.CANCELED },
             ) { p, eta, conns -> repo.updateProgress(task.id, p, eta, converting = false, connections = conns) }
         }
-        if (task.kind == MediaKind.VIDEO) return raw
         repo.updateProgress(task.id, 100f, -1, converting = true)
+        if (task.kind == MediaKind.VIDEO) {
+            // Files from web pages are often "fragmented" and can't be skipped through: fix them.
+            return runCatching { Engine.makeSeekable(this, task.id, raw, File(workDir, "fixed"), name) }.getOrElse { raw }
+        }
         return Engine.convertToMp3(this, task.id, raw, File(workDir, "mp3"), task.quality ?: 192, name)
     }
 
