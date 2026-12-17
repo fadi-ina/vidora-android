@@ -11,11 +11,12 @@ your chosen quality, or as **MP3** audio.
 (Screenshots are rendered on the JVM with sample data, so thumbnails show as grey boxes.)
 
 ## Download
-Get the APK from the [Releases](https://github.com/fadi-ina/vidora-android/releases) page:
-- `Vidora-<version>-arm64-v8a.apk` for almost every phone made since 2017.
-- `Vidora-<version>-armeabi-v7a.apk` for older phones.
+Get the APK from the [`apk/`](apk/) folder:
+- [`Vidora-1.0.0-arm64-v8a.apk`](apk/Vidora-1.0.0-arm64-v8a.apk) for almost every phone made since 2017.
+- [`Vidora-1.0.0-armeabi-v7a.apk`](apk/Vidora-1.0.0-armeabi-v7a.apk) for older phones.
 
-Open the APK on the phone and allow "Install unknown apps" when asked.
+On GitHub, open the file and tap **Download raw file**. Then open the APK on
+the phone and allow "Install unknown apps" when asked.
 
 ## Features
 - **Search**: searches YouTube in the app, with thumbnails, duration, channel and views.
