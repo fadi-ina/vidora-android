@@ -1,0 +1,32 @@
+{
+  "latest": 9,
+  "note": "Scan results for each released APK. VirusTotal is added when available.",
+  "versions": {
+    "9": {
+      "versionName": "1.8.0",
+      "scannedAt": "2026-12-20",
+      "files": {
+        "arm64-v8a": {
+          "sha256": "f7655e5ad7d78dad369b0a2a659ad4b5d26f661d3f1c66bad46d745227309571"
+        },
+        "armeabi-v7a": {
+          "sha256": "9f4e0555151555c5b60312e87d99039ff6f993b1a7f454dfabc0b74d7ebeaa40"
+        }
+      },
+      "clamav": {
+        "result": "clean",
+        "engine": "1.5.5",
+        "signatures": 3628218,
+        "infected": 0,
+        "dataScannedMiB": 614.21
+      },
+      "quark": {
+        "level": "low",
+        "score": "Low",
+        "ok": true,
+        "en": "Low risk (the lowest of three levels)",
+        "ar": "خطورة منخفضة (أدنى المستويات الثلاثة)"
+      }
+    }
+  }
+}

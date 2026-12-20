@@ -1,18 +1,18 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7.0",
+  "versionCode": 9,
+  "versionName": "1.8.0",
   "page": "https://fadi-ina.github.io/vidora-android/",
   "notes": [
-    "Tells you when a new version is available",
-    "Fix button for videos you can't skip through",
-    "Built-in player that continues where you stopped"
+    "Arabic language — choose it the first time you open the app",
+    "Welcome page with the virus-scan results for your version",
+    "Settings: change language anytime"
   ],
   "apk": {
-    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.7.0-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.7.0-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.8.0-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.8.0-armeabi-v7a.apk"
   },
   "sha256": {
-    "arm64-v8a": "69f91d88ba8fbc95d5e71040c25352ea1bcb83f8d8b0ea9c66fe8a17be764751",
-    "armeabi-v7a": "6a608938217ec69a73c773e7c9b173ef72d5f35ab5fa50be0d86598a7b890661"
+    "arm64-v8a": "f7655e5ad7d78dad369b0a2a659ad4b5d26f661d3f1c66bad46d745227309571",
+    "armeabi-v7a": "9f4e0555151555c5b60312e87d99039ff6f993b1a7f454dfabc0b74d7ebeaa40"
   }
 }

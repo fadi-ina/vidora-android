@@ -156,6 +156,28 @@ footer p{margin:0;max-width:44em}
   .nav .btn-small{display:none}
   .lead{font-size:17px}
 }
+
+/* no ads */
+.noads{background:#fff;padding:80px 0}
+.na-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center}
+.noads h2{font-size:clamp(34px,4.4vw,54px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.compare{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg)}
+.compare .row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;padding:14px 20px;border-top:1px solid var(--line);font-size:15.5px}
+.compare .row:first-child{border-top:0}
+.compare .head{font-weight:800;background:#fff}
+.compare .yes{color:var(--mint);font-weight:700}
+.compare .no{color:#b4456b}
+/* scans */
+.scans{margin-top:26px;background:var(--night-2);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:24px}
+.scans h3{margin:0 0 12px}
+.scan{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
+.scan:first-child{border-top:0}
+.scan .badge{flex:none;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;background:rgba(22,180,126,.18);color:#5fe0ae}
+.scan .badge.warn{background:rgba(255,184,0,.16);color:#ffcc4d}
+.scan b{display:block}
+.scan small{color:rgba(255,255,255,.65)}
+.muted{color:rgba(255,255,255,.65)}
+@media (max-width:960px){.na-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -191,17 +213,18 @@ footer p{margin:0;max-width:44em}
 <section class="hero" style="padding:0">
   <div class="wrap">
     <div>
-      <span class="pill"><span class="dot"></span><span data-i18n="hero_pill">Free for Android · version</span> <b class="v-name">1.7.0</b></span>
+      <span class="pill"><span class="dot"></span><span data-i18n="hero_pill">Free for Android · No ads · version</span> <b class="v-name">1.8.0</b></span>
       <h1><span data-i18n="hero_t1">Save any video.</span><br><span class="g" data-i18n="hero_t2">Watch it anytime.</span></h1>
-      <p class="lead" data-i18n="hero_lead">Search, paste a link or browse a site — then save the video as MP4 in the quality you want, or as MP3 music. No account, no tracking, ad blocker built in.</p>
+      <p class="lead" data-i18n="hero_lead">Search, paste a link or browse a site — then save the video as MP4 in the quality you want, or as MP3 music. No ads, no account, no tracking. In English and Arabic.</p>
       <div class="cta">
         <a class="btn btn-primary dl" href="#" data-abi="arm64">
           <svg><use href="#i-down"/></svg>
-          <span><span data-i18n="hero_btn">Download for Android</span><small><span class="v-name">1.7.0</span> · APK · <span class="v-size">75 MB</span></small></span>
+          <span><span data-i18n="hero_btn">Download for Android</span><small><span class="v-name">1.8.0</span> · APK · <span class="v-size">75 MB</span></small></span>
         </a>
         <span class="alt"><span data-i18n="hero_alt">Older phone?</span> <a href="#" class="dl" data-abi="armv7" data-i18n="hero_alt_link">Get the 32-bit version</a></span>
       </div>
       <ul class="ticks">
+        <li><svg><use href="#i-check"/></svg><span data-i18n="tick0">Zero ads</span></li>
         <li><svg><use href="#i-check"/></svg><span data-i18n="tick1">1,000+ websites</span></li>
         <li><svg><use href="#i-check"/></svg><span data-i18n="tick2">Up to 4K · MP3 320 kbps</span></li>
         <li><svg><use href="#i-check"/></svg><span data-i18n="tick3">Open source</span></li>
@@ -211,6 +234,28 @@ footer p{margin:0;max-width:44em}
       <div class="phone p1"><img src="assets/shot-home.webp" alt=""></div>
       <div class="phone p2"><img src="assets/shot-downloadOptions.webp" alt=""></div>
       <div class="qr"><img src="assets/qr.svg" alt=""><span><b data-i18n="qr_t">On a computer?</b><span data-i18n="qr_b">Scan with your phone to open this page there.</span></span></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="noads" id="noads">
+  <div class="wrap">
+    <div class="na-grid">
+      <div>
+        <p class="kicker" data-i18n="na_kicker">Our promise</p>
+        <h2 data-i18n="na_title">No ads. Ever.</h2>
+        <p class="sub" data-i18n="na_sub">Most free video downloaders are full of pop-ups, fake download buttons and trackers. Vidora has none of that — and it even blocks ads on the websites you visit.</p>
+      </div>
+      <div class="compare">
+        <div class="row head"><span></span><span data-i18n="na_vidora">Vidora</span><span data-i18n="na_others">Typical downloaders</span></div>
+        <div class="row"><span data-i18n="na_r1">Ads and pop-ups</span><span class="yes" data-i18n="na_none">None</span><span class="no" data-i18n="na_many">Many</span></div>
+        <div class="row"><span data-i18n="na_r2">Fake “Download” buttons</span><span class="yes" data-i18n="na_none">None</span><span class="no" data-i18n="na_common">Common</span></div>
+        <div class="row"><span data-i18n="na_r3">Account required</span><span class="yes" data-i18n="na_no">No</span><span class="no" data-i18n="na_often">Often</span></div>
+        <div class="row"><span data-i18n="na_r4">Tracking and analytics</span><span class="yes" data-i18n="na_none">None</span><span class="no" data-i18n="na_usual">Usual</span></div>
+        <div class="row"><span data-i18n="na_r5">Ad blocker for websites</span><span class="yes" data-i18n="na_built">Built in</span><span class="no" data-i18n="na_rare">Rare</span></div>
+        <div class="row"><span data-i18n="na_r6">Open source</span><span class="yes" data-i18n="na_yes">Yes</span><span class="no" data-i18n="na_no">No</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -226,9 +271,12 @@ footer p{margin:0;max-width:44em}
       <div class="card"><div class="ic"><svg><use href="#i-video"/></svg></div><h3 data-i18n="f3_t">MP4 in any quality</h3><p data-i18n="f3_p">From 144p to 4K, with the file size shown before you download. Quality buttons appear instantly.</p></div>
       <div class="card"><div class="ic"><svg><use href="#i-music"/></svg></div><h3 data-i18n="f4_t">MP3 music</h3><p data-i18n="f4_p">Turn any video into MP3 at 320, 192 or 128 kbps, saved straight to your music player.</p></div>
       <div class="card"><div class="ic"><svg><use href="#i-bolt"/></svg></div><h3 data-i18n="f5_t">Fast downloads</h3><p data-i18n="f5_p">Uses up to 16 connections at once when the site allows it. Downloads keep going in the background.</p></div>
-      <div class="card"><div class="ic"><svg><use href="#i-shield"/></svg></div><h3 data-i18n="f6_t">Quiet ad blocker</h3><p data-i18n="f6_p">Blocks about 90,000 ad and tracker sites in the browser, without breaking pages. Turn it off anytime.</p></div>
+      <div class="card"><div class="ic"><svg><use href="#i-shield"/></svg></div><h3 data-i18n="f6_t">Ad blocker for websites</h3><p data-i18n="f6_p">Blocks about 90,000 ad and tracker sites in the built-in browser, quietly, so pages keep working. Turn it off anytime.</p></div>
       <div class="card"><div class="ic"><svg><use href="#i-play"/></svg></div><h3 data-i18n="f7_t">Player that remembers</h3><p data-i18n="f7_p">Jump anywhere in the video and continue exactly where you stopped last time.</p></div>
+      <div class="card"><div class="ic"><svg><use href="#i-check"/></svg></div><h3 data-i18n="f10_t">Fixes broken videos</h3><p data-i18n="f10_p">Finds downloaded videos you can't skip through and repairs them with one tap.</p></div>
       <div class="card"><div class="ic"><svg><use href="#i-share"/></svg></div><h3 data-i18n="f8_t">Copied links</h3><p data-i18n="f8_p">Copy a video link anywhere and open Vidora — it offers to download it right away.</p></div>
+      <div class="card"><div class="ic"><svg><use href="#i-globe"/></svg></div><h3 data-i18n="f11_t">English and Arabic</h3><p data-i18n="f11_p">Choose your language the first time you open the app, and change it anytime in Settings.</p></div>
+      <div class="card"><div class="ic"><svg><use href="#i-down"/></svg></div><h3 data-i18n="f12_t">Easy updates</h3><p data-i18n="f12_p">The app tells you when a new version is out. Updates install over the old one and keep your downloads.</p></div>
       <div class="card"><div class="ic"><svg><use href="#i-check"/></svg></div><h3 data-i18n="f9_t">Private by design</h3><p data-i18n="f9_p">No account and no tracking. Your downloads and sign-ins stay on your phone.</p></div>
     </div>
   </div>
@@ -239,11 +287,13 @@ footer p{margin:0;max-width:44em}
     <p class="kicker" data-i18n="g_kicker">Take a look</p>
     <h2 data-i18n="g_title">Simple, clean and fast</h2>
     <div class="strip">
+      <figure><div class="phone"><img loading="lazy" src="assets/shot-welcome.webp" alt="Welcome"></div><figcaption data-i18n="g6">No ads, checked for viruses</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-home.webp" alt="Home screen"></div><figcaption data-i18n="g1">Home & search</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-downloadOptions.webp" alt="Quality options"></div><figcaption data-i18n="g2">Pick MP4 or MP3</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-downloads.webp" alt="Downloads"></div><figcaption data-i18n="g3">Your downloads</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-homeWithCopiedLink.webp" alt="Copied link"></div><figcaption data-i18n="g4">Copied links</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-settings.webp" alt="Settings"></div><figcaption data-i18n="g5">Settings</figcaption></figure>
+      <figure><div class="phone"><img loading="lazy" src="assets/shot-welcome-ar.webp" alt="Arabic"></div><figcaption data-i18n="g7">In Arabic too</figcaption></figure>
     </div>
   </div>
 </section>
@@ -268,8 +318,12 @@ footer p{margin:0;max-width:44em}
     <h2 data-i18n="t_title">Check that your download is genuine</h2>
     <p class="sub" data-i18n="t_sub">Vidora is open source. Every APK is the exact file from the project's GitHub page, and you can compare its fingerprint below.</p>
     <div class="files">
-      <div class="file"><h3 data-i18n="t_f1">Most phones (64-bit)</h3><div class="meta"><span>Vidora-<span class="v-name">1.7.0</span>-arm64-v8a.apk</span> · <span class="v-size">75 MB</span> · <a href="#" class="dl" data-abi="arm64" data-i18n="t_dl">Download</a></div><div class="hash" id="sha-arm64">69f91d88ba8fbc95d5e71040c25352ea1bcb83f8d8b0ea9c66fe8a17be764751</div></div>
-      <div class="file"><h3 data-i18n="t_f2">Older phones (32-bit)</h3><div class="meta"><span>Vidora-<span class="v-name">1.7.0</span>-armeabi-v7a.apk</span> · <span class="v-size7">68 MB</span> · <a href="#" class="dl" data-abi="armv7" data-i18n="t_dl">Download</a></div><div class="hash" id="sha-armv7">6a608938217ec69a73c773e7c9b173ef72d5f35ab5fa50be0d86598a7b890661</div></div>
+      <div class="file"><h3 data-i18n="t_f1">Most phones (64-bit)</h3><div class="meta"><span>Vidora-<span class="v-name">1.8.0</span>-arm64-v8a.apk</span> · <span class="v-size">75 MB</span> · <a href="#" class="dl" data-abi="arm64" data-i18n="t_dl">Download</a></div><div class="hash" id="sha-arm64">f7655e5ad7d78dad369b0a2a659ad4b5d26f661d3f1c66bad46d745227309571</div></div>
+      <div class="file"><h3 data-i18n="t_f2">Older phones (32-bit)</h3><div class="meta"><span>Vidora-<span class="v-name">1.8.0</span>-armeabi-v7a.apk</span> · <span class="v-size7">68 MB</span> · <a href="#" class="dl" data-abi="armv7" data-i18n="t_dl">Download</a></div><div class="hash" id="sha-armv7">9f4e0555151555c5b60312e87d99039ff6f993b1a7f454dfabc0b74d7ebeaa40</div></div>
+    </div>
+    <div class="scans" id="scans">
+      <h3 data-i18n="sc_title">Virus scan results</h3>
+      <div id="scan-list"><p class="muted" data-i18n="sc_loading">Loading the scan results…</p></div>
     </div>
     <ul>
       <li data-i18n="t_l1">No account, no ads inside the app, no analytics or tracking.</li>
@@ -315,10 +369,10 @@ footer p{margin:0;max-width:44em}
 (function () {
   // Release info (kept in sync with version.json, which the app reads for updates).
   var REL = {
-    version: "1.7.0",
+    version: "1.8.0",
     apk: {
-      arm64: "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.7.0-arm64-v8a.apk",
-      armv7: "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.7.0-armeabi-v7a.apk"
+      arm64: "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.8.0-arm64-v8a.apk",
+      armv7: "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.8.0-armeabi-v7a.apk"
     }
   };
   document.querySelectorAll('a.dl').forEach(function (a) {
@@ -327,9 +381,21 @@ footer p{margin:0;max-width:44em}
   });
 
   var AR = {
+    hero_pill: "مجاني لأندرويد · بدون إعلانات · الإصدار",
+    hero_lead: "ابحث، أو الصق رابطاً، أو تصفّح أي موقع — ثم احفظ الفيديو بصيغة MP4 بالجودة التي تريدها، أو كموسيقى MP3. بدون إعلانات، وبدون حساب، وبدون تتبّع. بالعربية والإنجليزية.",
+    tick0: "صفر إعلانات",
+    na_kicker: "وعدنا", na_title: "بدون إعلانات. أبداً.",
+    na_sub: "معظم تطبيقات تحميل الفيديو المجانية مليئة بالنوافذ المنبثقة وأزرار التحميل المزيفة وأدوات التتبّع. Vidora خالٍ من كل ذلك — بل ويحجب الإعلانات في المواقع التي تزورها.",
+    na_vidora: "Vidora", na_others: "تطبيقات التحميل المعتادة",
+    na_r1: "إعلانات ونوافذ منبثقة", na_r2: "أزرار «تحميل» مزيفة", na_r3: "يتطلّب حساباً", na_r4: "تتبّع وتحليلات", na_r5: "مانع إعلانات للمواقع", na_r6: "مفتوح المصدر",
+    na_none: "لا يوجد", na_many: "كثيرة", na_common: "شائعة", na_no: "لا", na_often: "غالباً", na_usual: "معتاد", na_built: "مدمج", na_rare: "نادر", na_yes: "نعم",
+    f6_t: "مانع إعلانات للمواقع", f6_p: "يحجب نحو 90 ألف موقع إعلانات وتتبّع في المتصفح المدمج بهدوء، فتبقى الصفحات تعمل. يمكنك إيقافه في أي وقت.",
+    f10_t: "يُصلح الفيديوهات المعطوبة", f10_p: "يجد الفيديوهات المحمّلة التي لا يمكن التقديم فيها ويُصلحها بضغطة واحدة.",
+    f11_t: "العربية والإنجليزية", f11_p: "اختر لغتك عند فتح التطبيق أول مرة، وغيّرها متى شئت من الإعدادات.",
+    f12_t: "تحديثات سهلة", f12_p: "يُعلمك التطبيق عند صدور إصدار جديد، ويُثبَّت التحديث فوق القديم مع الاحتفاظ بتنزيلاتك.",
+    sc_title: "نتائج فحص الفيروسات", sc_loading: "جارٍ تحميل نتائج الفحص…",
     nav_features: "المزايا", nav_install: "طريقة التثبيت", nav_safety: "الأمان", nav_faq: "الأسئلة", nav_download: "تحميل",
-    hero_pill: "مجاني لأندرويد · الإصدار", hero_t1: "احفظ أي فيديو.", hero_t2: "وشاهده متى شئت.",
-    hero_lead: "ابحث، أو الصق رابطاً، أو تصفّح أي موقع — ثم احفظ الفيديو بصيغة MP4 بالجودة التي تريدها، أو كموسيقى MP3. بدون حساب، وبدون تتبّع، ومع مانع إعلانات مدمج.",
+    hero_t1: "احفظ أي فيديو.", hero_t2: "وشاهده متى شئت.",
     hero_btn: "تحميل لأندرويد", hero_alt: "هاتف قديم؟", hero_alt_link: "حمّل نسخة 32-بت",
     tick1: "أكثر من 1000 موقع", tick2: "حتى 4K · MP3 بجودة 320", tick3: "مفتوح المصدر",
     qr_t: "على الكمبيوتر؟", qr_b: "امسح الرمز بهاتفك لفتح هذه الصفحة عليه.",
@@ -340,11 +406,11 @@ footer p{margin:0;max-width:44em}
     f3_t: "MP4 بأي جودة", f3_p: "من 144p حتى 4K، مع عرض حجم الملف قبل التحميل. أزرار الجودة تظهر فوراً.",
     f4_t: "موسيقى MP3", f4_p: "حوّل أي فيديو إلى MP3 بجودة 320 أو 192 أو 128، ويُحفظ مباشرة في مشغّل الموسيقى.",
     f5_t: "تحميل سريع", f5_p: "يستخدم حتى 16 اتصالاً في نفس الوقت عندما يسمح الموقع بذلك، ويستمر التحميل في الخلفية.",
-    f6_t: "مانع إعلانات هادئ", f6_p: "يحجب نحو 90 ألف موقع إعلانات وتتبّع في المتصفح دون أن يُفسد الصفحات. يمكنك إيقافه في أي وقت.",
     f7_t: "مشغّل يتذكّر", f7_p: "انتقل إلى أي جزء من الفيديو، وأكمل من حيث توقفت في المرة السابقة.",
     f8_t: "الروابط المنسوخة", f8_p: "انسخ رابط فيديو من أي مكان وافتح Vidora — سيعرض عليك تحميله فوراً.",
     f9_t: "خصوصيتك أولاً", f9_p: "بدون حساب وبدون تتبّع. تبقى تنزيلاتك وتسجيلات دخولك على هاتفك.",
     g_kicker: "ألقِ نظرة", g_title: "بسيط وأنيق وسريع",
+    g6: "بدون إعلانات، ومفحوص من الفيروسات", g7: "بالعربية أيضاً",
     g1: "الرئيسية والبحث", g2: "اختر MP4 أو MP3", g3: "تنزيلاتك", g4: "الروابط المنسوخة", g5: "الإعدادات",
     i_kicker: "التثبيت في دقيقة", i_title: "طريقة التثبيت", i_sub: "يُثبَّت Vidora من هذا الموقع وليس من Google Play، في ثلاث خطوات.",
     s1_t: "حمّل ملف APK", s1_p: "افتح هذه الصفحة على هاتفك الأندرويد واضغط تحميل. سيُحفظ الملف في مجلد التنزيلات.",
@@ -379,7 +445,37 @@ footer p{margin:0;max-width:44em}
     });
     document.getElementById('lang').textContent = l === 'ar' ? 'English' : 'عربي';
     try { localStorage.setItem('vidora-lang', l); } catch (e) {}
+    renderScans();
   }
+  // Scan results come from security.json (published after each release is scanned).
+  var SC = {
+    en: { vt: "VirusTotal — {0} of {1} antivirus engines found a problem", vtp: "VirusTotal — results being added", clam: "ClamAV {0} — {1}", quark: "Quark-Engine (Android behaviour analysis) — {0}", clean: "No threats found", date: "Version {0} · scanned {1}", view: "Full report", none: "Scan results will appear here soon." },
+    ar: { vt: "VirusTotal — وجد {0} من أصل {1} محرّك مكافحة فيروسات مشكلة", vtp: "VirusTotal — تُضاف النتائج قريباً", clam: "ClamAV {0} — {1}", quark: "Quark-Engine (تحليل سلوك تطبيقات أندرويد) — {0}", clean: "لم يُعثر على أي تهديد", date: "الإصدار {0} · تاريخ الفحص {1}", view: "التقرير الكامل", none: "ستظهر نتائج الفحص هنا قريباً." }
+  };
+  var scanData = null;
+  function f(t, a) { return t.replace(/\{(\d)\}/g, function (_, i) { return a[+i]; }); }
+  function esc(t) { var d = document.createElement('div'); d.textContent = String(t); return d.innerHTML; }
+  function renderScans() {
+    var box = document.getElementById('scan-list'); if (!box) return;
+    var L = SC[document.documentElement.lang === 'ar' ? 'ar' : 'en'];
+    var v = scanData && scanData.versions && scanData.versions[String(scanData.latest)];
+    if (!v) { box.innerHTML = '<p class="muted">' + L.none + '</p>'; return; }
+    var rows = [];
+    if (v.virustotal) {
+      var bad = v.virustotal.malicious + (v.virustotal.suspicious || 0);
+      rows.push('<div class="scan"><span class="badge' + (bad ? ' warn' : '') + '">' + bad + '/' + v.virustotal.engines + '</span><div><b>' + esc(f(L.vt, [bad, v.virustotal.engines])) + '</b><small><a href="' + esc(v.virustotal.url) + '" target="_blank" rel="noopener">' + L.view + '</a></small></div></div>');
+    } else {
+      rows.push('<div class="scan"><span class="badge warn">…</span><div><b>' + L.vtp + '</b></div></div>');
+    }
+    if (v.clamav) rows.push('<div class="scan"><span class="badge">OK</span><div><b>' + esc(f(L.clam, [v.clamav.engine || '', v.clamav.result === 'clean' ? L.clean : v.clamav.result])) + '</b></div></div>');
+    if (v.quark) rows.push('<div class="scan"><span class="badge' + (v.quark.ok ? '' : ' warn') + '">' + esc(v.quark.score) + '</span><div><b>' + esc(f(L.quark, [document.documentElement.lang === 'ar' ? v.quark.ar : v.quark.en])) + '</b></div></div>');
+    rows.push('<p class="muted" style="margin:10px 0 0">' + esc(f(L.date, [v.versionName, v.scannedAt])) +
+      ' · <a href="scans/clamav-' + esc(v.versionName) + '.txt">ClamAV log</a> · <a href="scans/quark-' + esc(v.versionName) + '-arm64-v8a.json">Quark report</a></p>');
+    box.innerHTML = rows.join('');
+  }
+  fetch('security.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { scanData = j; renderScans(); }).catch(function () { renderScans(); });
+
   var saved = null; try { saved = localStorage.getItem('vidora-lang'); } catch (e) {}
   var lang = saved || ((navigator.language || '').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en');
   if (lang === 'ar') setLang('ar');
