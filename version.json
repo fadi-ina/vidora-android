@@ -14,5 +14,6 @@
   "sha256": {
     "arm64-v8a": "058aaadb4f3d3d8e87653c7ea98afa7cc37072f11b5efa18d7599df4321803e6",
     "armeabi-v7a": "989c49c9c6a14c06255e953b693ed535b8dd0380a38bb3b1d41b659ad3841bfd"
-  }
+  },
+  "ping": "https://vidora-count.vidora-app.workers.dev/ping"
 }
