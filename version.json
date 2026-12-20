@@ -1,19 +1,62 @@
 {
-  "versionCode": 11,
-  "versionName": "1.9.0",
+  "versionCode": 12,
+  "versionName": "1.9.1",
   "page": "https://fadi-ina.github.io/vidora-android/",
   "notes": [
-    "New: music player — Music tab, mini player, full Now Playing screen, background playback with lock-screen controls",
-    "New: the video's picture is saved inside each MP3 as its cover",
-    "New: optional anonymous daily user count (no ID), can be turned off in Settings"
+    "Updates now install inside the app — no browser needed",
+    "A pop-up shows what's new when an update is out; the app checks every day",
+    "Updates download from 3 servers and are checked before installing"
+  ],
+  "notes_ar": [
+    "التحديثات تُثبَّت الآن داخل التطبيق — دون الحاجة للمتصفح",
+    "نافذة تعرض ما الجديد عند صدور تحديث؛ ويتحقق التطبيق يومياً",
+    "تُنزَّل التحديثات من 3 خوادم وتُفحص قبل التثبيت"
   ],
   "apk": {
-    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.9.0-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.9.0-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.9.1-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.9.1-armeabi-v7a.apk"
   },
   "sha256": {
-    "arm64-v8a": "058aaadb4f3d3d8e87653c7ea98afa7cc37072f11b5efa18d7599df4321803e6",
-    "armeabi-v7a": "989c49c9c6a14c06255e953b693ed535b8dd0380a38bb3b1d41b659ad3841bfd"
+    "arm64-v8a": "39eb5daf2782a6c7f54ec4752f871073a2fbe1ca893dd411cbab4ab30c7fefa4",
+    "armeabi-v7a": "06fe7a20ea628f8e4db461f9a294b4324d54ee06eef06342e01ec9f12bf727d0"
+  },
+  "size": {
+    "arm64-v8a": 76435518,
+    "armeabi-v7a": 69266772
+  },
+  "mirrors": {
+    "arm64-v8a": [
+      {
+        "parts": [
+          "https://vidora-app.pages.dev/apk-parts/1.9.1/arm64-v8a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.9.1/arm64-v8a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.9.1/arm64-v8a.part2",
+          "https://vidora-app.pages.dev/apk-parts/1.9.1/arm64-v8a.part3"
+        ]
+      },
+      {
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.9.1-arm64-v8a.apk"
+      },
+      {
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.9.1-arm64-v8a.apk"
+      }
+    ],
+    "armeabi-v7a": [
+      {
+        "parts": [
+          "https://vidora-app.pages.dev/apk-parts/1.9.1/armeabi-v7a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.9.1/armeabi-v7a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.9.1/armeabi-v7a.part2",
+          "https://vidora-app.pages.dev/apk-parts/1.9.1/armeabi-v7a.part3"
+        ]
+      },
+      {
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.9.1-armeabi-v7a.apk"
+      },
+      {
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.9.1-armeabi-v7a.apk"
+      }
+    ]
   },
   "ping": "https://vidora-count.vidora-app.workers.dev/ping"
 }
