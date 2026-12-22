@@ -1,5 +1,5 @@
 {
-  "latest": 13,
+  "latest": 14,
   "note": "Scan results for each released APK. VirusTotal is added when available.",
   "versions": {
     "9": {
@@ -116,6 +116,29 @@
         },
         "armeabi-v7a": {
           "sha256": "4a2c11624ac3760f0828cff0d266578d09c48a30f55ebcb79f9cc7834ba618eb"
+        }
+      },
+      "clamav": {
+        "result": "clean",
+        "engine": "1.5.5"
+      },
+      "quark": {
+        "level": "low",
+        "score": "Low",
+        "ok": true,
+        "en": "Low risk (the lowest of three levels)",
+        "ar": "خطورة منخفضة (أدنى المستويات الثلاثة)"
+      }
+    },
+    "14": {
+      "versionName": "1.11.0",
+      "scannedAt": "2026-12-22",
+      "files": {
+        "arm64-v8a": {
+          "sha256": "f0ffba85d33753871b3c53ca8025b9d6449d75192346a582c2b0a4a3147cf22a"
+        },
+        "armeabi-v7a": {
+          "sha256": "edf8e7c24abcf2e21ebb8eba24f657d9a96dbbeefccf07f76f430290a3156d4a"
         }
       },
       "clamav": {

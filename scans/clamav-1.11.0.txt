@@ -1,0 +1,30 @@
+LibClamAV Warning: Bytecode run timed out in interpreter after 10115000 opcodes
+LibClamAV Warning: Bytecode 'BC.Legacy.Exploit.Andr-2.{Extra_Field,Master_Key}' (id: 34) failed to run: Exceeded time limit
+Vidora-1.11.0-arm64-v8a.apk: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628218
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 293.75 MiB
+Data read: 58.57 MiB (ratio 5.02:1)
+Time: 131.426 sec (2 m 11 s)
+Start Date: 2026:12:22 06:42:52
+End Date:   2026:12:22 06:45:04
+LibClamAV Warning: Bytecode run timed out in interpreter after 10910000 opcodes
+LibClamAV Warning: Bytecode 'BC.Legacy.Exploit.Andr-2.{Extra_Field,Master_Key}' (id: 34) failed to run: Exceeded time limit
+Vidora-1.11.0-armeabi-v7a.apk: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628218
+Engine version: 1.5.5
+Scanned directories: 0
+Scanned files: 1
+Infected files: 0
+Data scanned: 249.69 MiB
+Data read: 51.81 MiB (ratio 4.82:1)
+Time: 122.535 sec (2 m 2 s)
+Start Date: 2026:12:22 06:45:19
+End Date:   2026:12:22 06:47:22

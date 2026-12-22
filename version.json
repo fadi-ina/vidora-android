@@ -1,66 +1,64 @@
 {
-  "versionCode": 13,
-  "versionName": "1.10.0",
+  "versionCode": 14,
+  "versionName": "1.11.0",
   "page": "https://fadi-ina.github.io/vidora-android/",
   "notes": [
-    "Download whole playlists and channels — pick the videos you want",
-    "Music: your own playlists, sleep timer, speed and set as ringtone",
-    "Video player: picture-in-picture, swipe for brightness and volume, speed",
-    "Private folder locked with a PIN",
-    "Pause and resume downloads, Wi-Fi only, memory card",
-    "Report a problem from the app",
-    "About 20% smaller download"
+    "New home: Continue watching and your recent downloads",
+    "Browser tabs, bookmarks and history",
+    "Lock the app and the private folder with PIN or fingerprint",
+    "Select many downloads; grid view; storage and clean-up",
+    "Original audio (M4A/Opus) — faster, no quality loss",
+    "Double-tap to skip in videos; new icon; redesigned settings"
   ],
   "notes_ar": [
-    "نزّل قوائم تشغيل وقنوات كاملة — واختر الفيديوهات التي تريدها",
-    "الموسيقى: قوائم تشغيلك الخاصة، مؤقت النوم، السرعة، وتعيين نغمة رنين",
-    "مشغّل الفيديو: نافذة صغيرة، السحب للسطوع والصوت، والسرعة",
-    "مجلد خاص مقفل برمز سري",
-    "إيقاف التنزيلات مؤقتاً واستئنافها، Wi-Fi فقط، وبطاقة الذاكرة",
-    "الإبلاغ عن مشكلة من داخل التطبيق",
-    "حجم تنزيل أصغر بنحو 20٪"
+    "شاشة رئيسية جديدة: متابعة المشاهدة وأحدث تنزيلاتك",
+    "علامات تبويب وإشارات مرجعية وسجل في المتصفح",
+    "قفل التطبيق والمجلد الخاص برمز سري أو بصمة",
+    "تحديد عدة تنزيلات، وعرض شبكي، والمساحة والتنظيف",
+    "الصوت الأصلي (M4A/Opus) — أسرع وبدون فقدان للجودة",
+    "النقر مرتين للتقديم في الفيديو، وأيقونة جديدة، وإعدادات بتصميم جديد"
   ],
   "apk": {
-    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.10.0-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.10.0-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.0-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.0-armeabi-v7a.apk"
   },
   "sha256": {
-    "arm64-v8a": "2c7024cf2a4c5a3218b960e19cb50200ba2beb2b45a5475e715cb3d834854229",
-    "armeabi-v7a": "4a2c11624ac3760f0828cff0d266578d09c48a30f55ebcb79f9cc7834ba618eb"
+    "arm64-v8a": "f0ffba85d33753871b3c53ca8025b9d6449d75192346a582c2b0a4a3147cf22a",
+    "armeabi-v7a": "edf8e7c24abcf2e21ebb8eba24f657d9a96dbbeefccf07f76f430290a3156d4a"
   },
   "size": {
-    "arm64-v8a": 61335391,
-    "armeabi-v7a": 54242461
+    "arm64-v8a": 61417766,
+    "armeabi-v7a": 54324832
   },
   "mirrors": {
     "arm64-v8a": [
       {
         "parts": [
-          "https://vidora-app.pages.dev/apk-parts/1.10.0/arm64-v8a.part0",
-          "https://vidora-app.pages.dev/apk-parts/1.10.0/arm64-v8a.part1",
-          "https://vidora-app.pages.dev/apk-parts/1.10.0/arm64-v8a.part2"
+          "https://vidora-app.pages.dev/apk-parts/1.11.0/arm64-v8a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.11.0/arm64-v8a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.11.0/arm64-v8a.part2"
         ]
       },
       {
-        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.10.0-arm64-v8a.apk"
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.11.0-arm64-v8a.apk"
       },
       {
-        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.10.0-arm64-v8a.apk"
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.0-arm64-v8a.apk"
       }
     ],
     "armeabi-v7a": [
       {
         "parts": [
-          "https://vidora-app.pages.dev/apk-parts/1.10.0/armeabi-v7a.part0",
-          "https://vidora-app.pages.dev/apk-parts/1.10.0/armeabi-v7a.part1",
-          "https://vidora-app.pages.dev/apk-parts/1.10.0/armeabi-v7a.part2"
+          "https://vidora-app.pages.dev/apk-parts/1.11.0/armeabi-v7a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.11.0/armeabi-v7a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.11.0/armeabi-v7a.part2"
         ]
       },
       {
-        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.10.0-armeabi-v7a.apk"
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.11.0-armeabi-v7a.apk"
       },
       {
-        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.10.0-armeabi-v7a.apk"
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.0-armeabi-v7a.apk"
       }
     ]
   },
