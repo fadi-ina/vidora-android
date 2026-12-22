@@ -9,12 +9,14 @@
   h1 { font-size: 28px; margin-bottom: 4px; } h2 { font-size: 19px; margin-top: 28px; }
   .muted { color: #5e5a6e; } section[lang="ar"] { direction: rtl; text-align: right; border-top: 1px solid #ddd; margin-top: 40px; padding-top: 10px; }
   a { color: #6c3ce1; }
+  code { direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; font-size: 14px; }
+  .fp { display: block; direction: ltr; text-align: left; background: #f3effd; border-radius: 10px; padding: 12px 14px; }
 </style>
 </head>
 <body>
 <section lang="en">
 <h1>Vidora — Privacy policy</h1>
-<p class="muted">Last updated: 21 December 2026 · Applies to the Vidora app (website and AppGallery editions).</p>
+<p class="muted">Last updated: 22 December 2026 · Applies to the Vidora app for Android.</p>
 
 <h2>In short</h2>
 <p>Vidora has no account, no ads and no tracking. Your downloads, playlists, settings, PIN and sign-ins stay on your phone.</p>
@@ -23,7 +25,7 @@
 <ul>
   <li><b>Anonymous daily count</b>: at most once a day, the app sends its version number, and once whether it is a new install. No ID, no name, no device details, nothing about what you watch. Purpose: knowing how many people use Vidora.</li>
   <li><b>"Report a problem"</b> (only when you tap Send): your message, the error shown, the site's name (never the full link), app version, Android version, phone model and app language. The form shows exactly this before sending.</li>
-  <li><b>Update check</b> (website edition): the app reads a small file from the Vidora website to see if a new version exists. Nothing about you is sent.</li>
+  <li><b>Update check</b>: the app reads a small file from the Vidora website to see if a new version exists. Nothing about you is sent.</li>
 </ul>
 <p>Counts and reports are stored with Cloudflare (our hosting provider) and are used only to improve Vidora. They are never sold or shared for advertising.</p>
 
@@ -38,25 +40,40 @@
 <p>Pages you open in Vidora's browser are loaded from those websites, which have their own privacy policies. Vidora's ad blocker stops many ad and tracker sites from loading.</p>
 
 <h2>Permissions</h2>
-<p>Notifications (download progress), storage (saving files on older Android), installing updates (website edition only), changing settings (only when you choose "Set as ringtone"), and fingerprint (only if you turn on fingerprint unlock).</p>
+<ul>
+  <li><b>Notifications</b>: download progress, music controls and update notices.</li>
+  <li><b>Videos and music</b> (storage on older Android): saving your downloads, and showing the ones saved by the older Vidora app. Vidora does not upload these files.</li>
+  <li><b>Install apps</b>: only for Vidora's own updates.</li>
+  <li><b>Delete apps</b>: only to offer removing the older Vidora app after the move. Android always asks you first.</li>
+  <li><b>Change settings</b>: only when you choose "Set as ringtone".</li>
+  <li><b>Fingerprint</b>: only if you turn on fingerprint unlock. Android checks it; Vidora never sees your fingerprint.</li>
+</ul>
+
+<h2>Moving from the older Vidora app</h2>
+<p>Vidora's package name changed from <code>com.vidora.app</code> to <code>dev.pages.vidora_app</code>. If you had the older app, the new one copies your settings, PIN hash, playlists, downloads list and private files from it. This happens only on your phone, and only between apps signed with Vidora's own key.</p>
 
 <h2>Children</h2>
 <p>Vidora does not knowingly collect personal data from anyone, including children.</p>
 
 <h2>Contact</h2>
-<p>Use <b>Settings → Report a problem</b> in the app.</p>
+<p>Email <a href="mailto:vidora.app.support@gmail.com">vidora.app.support@gmail.com</a>, or use <b>Settings → Report a problem</b> in the app.</p>
+
+<h2 id="verify">Check that your copy is genuine</h2>
+<p>Every official Vidora APK (<code>dev.pages.vidora_app</code>) is signed with the same certificate. Its SHA-256 fingerprint is:</p>
+<code class="fp">18:7C:FB:30:CE:4D:5C:42:0A:C8:3C:06:4F:88:19:14:F9:A5:60:03:7F:7A:20:6D:F7:CD:AD:67:43:13:85:B1</code>
+<p>If a copy has a different fingerprint, it did not come from us.</p>
 </section>
 
 <section lang="ar">
 <h1>Vidora — سياسة الخصوصية</h1>
-<p class="muted">آخر تحديث: 21 ديسمبر 2026 · تنطبق على تطبيق Vidora (نسخة الموقع ونسخة AppGallery).</p>
+<p class="muted">آخر تحديث: 22 ديسمبر 2026 · تنطبق على تطبيق Vidora لنظام أندرويد.</p>
 <h2>باختصار</h2>
 <p>لا يحتاج Vidora إلى حساب، ولا يعرض إعلانات، ولا يتتبّعك. تبقى تنزيلاتك وقوائم تشغيلك وإعداداتك ورمزك السري وتسجيلات دخولك على هاتفك.</p>
 <h2>ما الذي يخرج من هاتفك</h2>
 <ul>
   <li><b>عدّ يومي مجهول الهوية</b>: مرة واحدة يومياً كحد أقصى يرسل التطبيق رقم إصداره، ومرة واحدة ما إذا كان تثبيتاً جديداً. بلا معرّف ولا اسم ولا تفاصيل جهاز ولا أي شيء عمّا تشاهده.</li>
   <li><b>«الإبلاغ عن مشكلة»</b> (فقط عندما تضغط إرسال): رسالتك، والخطأ الظاهر، واسم الموقع (وليس الرابط الكامل)، وإصدار التطبيق، وإصدار أندرويد، وطراز الهاتف، ولغة التطبيق. يعرض النموذج هذا بالضبط قبل الإرسال.</li>
-  <li><b>التحقق من التحديثات</b> (نسخة الموقع): يقرأ التطبيق ملفاً صغيراً من موقع Vidora لمعرفة وجود إصدار جديد. لا يُرسل أي شيء عنك.</li>
+  <li><b>التحقق من التحديثات</b>: يقرأ التطبيق ملفاً صغيراً من موقع Vidora لمعرفة وجود إصدار جديد. لا يُرسل أي شيء عنك.</li>
 </ul>
 <p>تُخزَّن الأعداد والبلاغات لدى Cloudflare (مزوّد الاستضافة) وتُستخدم فقط لتحسين Vidora، ولا تُباع ولا تُشارك لأغراض إعلانية.</p>
 <h2>ما يبقى على هاتفك</h2>
@@ -65,8 +82,27 @@
   <li>يُخزَّن رمز المجلد الخاص كبصمة أحادية الاتجاه فقط، وتُحفظ الملفات الخاصة في مساحة التطبيق نفسه.</li>
   <li>تبقى تسجيلات الدخول في المتصفح المدمج داخل تخزين المتصفح على الهاتف.</li>
 </ul>
+<h2>المواقع التي تزورها</h2>
+<p>تُحمَّل الصفحات التي تفتحها في متصفح Vidora من مواقعها، ولكل موقع سياسة خصوصية خاصة به. يمنع مانع الإعلانات تحميل كثير من مواقع الإعلانات والتتبّع.</p>
+<h2>الأذونات</h2>
+<ul>
+  <li><b>الإشعارات</b>: تقدّم التنزيل وأزرار الموسيقى وتنبيهات التحديث.</li>
+  <li><b>الفيديو والموسيقى</b> (التخزين في إصدارات أندرويد الأقدم): لحفظ تنزيلاتك وعرض ما حفظه تطبيق Vidora القديم. لا يرفع Vidora هذه الملفات إلى أي مكان.</li>
+  <li><b>تثبيت التطبيقات</b>: لتحديثات Vidora نفسه فقط.</li>
+  <li><b>حذف التطبيقات</b>: لعرض إزالة تطبيق Vidora القديم بعد الانتقال فقط، ويسألك أندرويد دائماً أولاً.</li>
+  <li><b>تغيير الإعدادات</b>: فقط عندما تختار تعيين أغنية نغمةَ رنين.</li>
+  <li><b>البصمة</b>: فقط إذا فعّلت الفتح بالبصمة. يتحقق منها أندرويد، ولا يرى Vidora بصمتك أبداً.</li>
+</ul>
+<h2>الانتقال من تطبيق Vidora القديم</h2>
+<p>تغيّر اسم الحزمة من <code>com.vidora.app</code> إلى <code>dev.pages.vidora_app</code>. إذا كان لديك التطبيق القديم، ينسخ الجديد منه إعداداتك وبصمة الرمز السري المشفّرة وقوائم التشغيل وقائمة التنزيلات والملفات الخاصة. يحدث ذلك على هاتفك فقط، وبين تطبيقات موقّعة بمفتاح Vidora نفسه فقط.</p>
+<h2>الأطفال</h2>
+<p>لا يجمع Vidora عن قصد أي بيانات شخصية من أي شخص، بمن فيهم الأطفال.</p>
 <h2>للتواصل</h2>
-<p>استخدم <b>الإعدادات ← الإبلاغ عن مشكلة</b> داخل التطبيق.</p>
+<p>راسلنا على <a href="mailto:vidora.app.support@gmail.com">vidora.app.support@gmail.com</a>، أو استخدم <b>الإعدادات ← الإبلاغ عن مشكلة</b> داخل التطبيق.</p>
+<h2>تأكّد أن نسختك أصلية</h2>
+<p>كل ملفات Vidora الرسمية (<code>dev.pages.vidora_app</code>) موقّعة بالشهادة نفسها. بصمة SHA-256 الخاصة بها:</p>
+<code class="fp">18:7C:FB:30:CE:4D:5C:42:0A:C8:3C:06:4F:88:19:14:F9:A5:60:03:7F:7A:20:6D:F7:CD:AD:67:43:13:85:B1</code>
+<p>إذا كانت بصمة النسخة مختلفة، فهي ليست منّا.</p>
 </section>
 </body>
 </html>
