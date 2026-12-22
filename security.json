@@ -1,5 +1,5 @@
 {
-  "latest": 14,
+  "latest": 16,
   "note": "Scan results for each released APK. VirusTotal is added when available.",
   "versions": {
     "9": {
@@ -139,6 +139,52 @@
         },
         "armeabi-v7a": {
           "sha256": "edf8e7c24abcf2e21ebb8eba24f657d9a96dbbeefccf07f76f430290a3156d4a"
+        }
+      },
+      "clamav": {
+        "result": "clean",
+        "engine": "1.5.5"
+      },
+      "quark": {
+        "level": "low",
+        "score": "Low",
+        "ok": true,
+        "en": "Low risk (the lowest of three levels)",
+        "ar": "خطورة منخفضة (أدنى المستويات الثلاثة)"
+      }
+    },
+    "15": {
+      "versionName": "1.11.9",
+      "scannedAt": "2026-12-22",
+      "files": {
+        "arm64-v8a": {
+          "sha256": "839fab3c65168ae7fe40e2786ac6280f27f565129d8006846d212b1d2c1d0350"
+        },
+        "armeabi-v7a": {
+          "sha256": "af8e1eaf5163cc15e16471495e8d873bc5d851fb0b0a91581968685e1e4f79e1"
+        }
+      },
+      "clamav": {
+        "result": "clean",
+        "engine": "1.5.5"
+      },
+      "quark": {
+        "level": "low",
+        "score": "Low",
+        "ok": true,
+        "en": "Low risk (the lowest of three levels)",
+        "ar": "خطورة منخفضة (أدنى المستويات الثلاثة)"
+      }
+    },
+    "16": {
+      "versionName": "1.12.0",
+      "scannedAt": "2026-12-22",
+      "files": {
+        "arm64-v8a": {
+          "sha256": "fb7d0af67f1c2bb8c5ccf336d07ce251951c69c247856129095606d719d71724"
+        },
+        "armeabi-v7a": {
+          "sha256": "3508a1fdcb5a218b30193555c518c1137395f75f1b81b66d39852a8ad6097ee3"
         }
       },
       "clamav": {

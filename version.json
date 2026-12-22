@@ -1,66 +1,59 @@
 {
-  "versionCode": 14,
-  "versionName": "1.11.0",
+  "versionCode": 15,
+  "versionName": "1.11.9",
   "page": "https://fadi-ina.github.io/vidora-android/",
   "notes": [
-    "New home: Continue watching and your recent downloads",
-    "Browser tabs, bookmarks and history",
-    "Lock the app and the private folder with PIN or fingerprint",
-    "Select many downloads; grid view; storage and clean-up",
-    "Original audio (M4A/Opus) — faster, no quality loss",
-    "Double-tap to skip in videos; new icon; redesigned settings"
+    "Vidora is moving to a new app so it can keep getting updates",
+    "Install it in one tap — your downloads, PIN, private files and playlists move with you"
   ],
   "notes_ar": [
-    "شاشة رئيسية جديدة: متابعة المشاهدة وأحدث تنزيلاتك",
-    "علامات تبويب وإشارات مرجعية وسجل في المتصفح",
-    "قفل التطبيق والمجلد الخاص برمز سري أو بصمة",
-    "تحديد عدة تنزيلات، وعرض شبكي، والمساحة والتنظيف",
-    "الصوت الأصلي (M4A/Opus) — أسرع وبدون فقدان للجودة",
-    "النقر مرتين للتقديم في الفيديو، وأيقونة جديدة، وإعدادات بتصميم جديد"
+    "ينتقل Vidora إلى تطبيق جديد ليستمر وصول التحديثات",
+    "ثبّته بضغطة واحدة — وستنتقل معك تنزيلاتك ورمزك السري وملفاتك الخاصة وقوائم التشغيل"
   ],
   "apk": {
-    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.0-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.0-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.9-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.9-armeabi-v7a.apk"
   },
   "sha256": {
-    "arm64-v8a": "f0ffba85d33753871b3c53ca8025b9d6449d75192346a582c2b0a4a3147cf22a",
-    "armeabi-v7a": "edf8e7c24abcf2e21ebb8eba24f657d9a96dbbeefccf07f76f430290a3156d4a"
+    "arm64-v8a": "839fab3c65168ae7fe40e2786ac6280f27f565129d8006846d212b1d2c1d0350",
+    "armeabi-v7a": "af8e1eaf5163cc15e16471495e8d873bc5d851fb0b0a91581968685e1e4f79e1"
   },
   "size": {
-    "arm64-v8a": 61417766,
-    "armeabi-v7a": 54324832
+    "arm64-v8a": 61441730,
+    "armeabi-v7a": 54348796
   },
   "mirrors": {
     "arm64-v8a": [
       {
         "parts": [
-          "https://vidora-app.pages.dev/apk-parts/1.11.0/arm64-v8a.part0",
-          "https://vidora-app.pages.dev/apk-parts/1.11.0/arm64-v8a.part1",
-          "https://vidora-app.pages.dev/apk-parts/1.11.0/arm64-v8a.part2"
+          "https://vidora-app.pages.dev/apk-parts/1.11.9/arm64-v8a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.11.9/arm64-v8a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.11.9/arm64-v8a.part2"
         ]
       },
       {
-        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.11.0-arm64-v8a.apk"
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.11.9-arm64-v8a.apk"
       },
       {
-        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.0-arm64-v8a.apk"
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.9-arm64-v8a.apk"
       }
     ],
     "armeabi-v7a": [
       {
         "parts": [
-          "https://vidora-app.pages.dev/apk-parts/1.11.0/armeabi-v7a.part0",
-          "https://vidora-app.pages.dev/apk-parts/1.11.0/armeabi-v7a.part1",
-          "https://vidora-app.pages.dev/apk-parts/1.11.0/armeabi-v7a.part2"
+          "https://vidora-app.pages.dev/apk-parts/1.11.9/armeabi-v7a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.11.9/armeabi-v7a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.11.9/armeabi-v7a.part2"
         ]
       },
       {
-        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.11.0-armeabi-v7a.apk"
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.11.9-armeabi-v7a.apk"
       },
       {
-        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.0-armeabi-v7a.apk"
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.9-armeabi-v7a.apk"
       }
     ]
   },
+  "required": true,
   "ping": "https://vidora-count.vidora-app.workers.dev/ping"
 }
