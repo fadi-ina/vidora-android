@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vidora — Download videos &amp; music on Android</title>
-<meta name="description" content="Vidora is a free Android app to search, paste or browse, then save videos as MP4 in any quality or as MP3 audio. No account, no tracking, ad blocker and music player built in.">
+<title>Vidora — Browser, player and downloader for Android</title>
+<meta name="description" content="Vidora is a free Android browser with an ad blocker, a music and video player, and a download tool for supported sites. No ads, no account, no tracking.">
 <meta name="theme-color" content="#120d22">
-<meta property="og:title" content="Vidora — Download videos & music on Android">
-<meta property="og:description" content="Search, paste a link or browse. Save as MP4 in any quality or MP3. Free, no account.">
-<meta property="og:image" content="https://fadi-ina.github.io/vidora-android/assets/shot-home.webp">
+<meta property="og:title" content="Vidora — Browser, player and downloader for Android">
+<meta property="og:description" content="Browse without ads, play your music and videos, and save files from supported sites. Free, no account.">
+<meta property="og:image" content="https://vidora-app.pages.dev/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <style>
@@ -214,8 +216,8 @@ footer p{margin:0;max-width:44em}
   <div class="wrap">
     <div>
       <span class="pill"><span class="dot"></span><span data-i18n="hero_pill">Free for Android · No ads · version</span> <b class="v-name">1.12.0</b></span>
-      <h1><span data-i18n="hero_t1">Save any video.</span><br><span class="g" data-i18n="hero_t2">Watch it anytime.</span></h1>
-      <p class="lead" data-i18n="hero_lead">Search, paste a link or browse a site — then save the video as MP4 in the quality you want, or as MP3 music. No ads, no account, no tracking. In English and Arabic.</p>
+      <h1><span data-i18n="hero_t1">Browse, play and save.</span><br><span class="g" data-i18n="hero_t2">All in one app.</span></h1>
+      <p class="lead" data-i18n="hero_lead">A browser with an ad blocker, a music and video player, and a download tool for supported sites. No ads, no account, no tracking. In English and Arabic.</p>
       <div class="cta">
         <a class="btn btn-primary dl" href="#" data-abi="arm64">
           <svg><use href="#i-down"/></svg>
@@ -225,14 +227,14 @@ footer p{margin:0;max-width:44em}
       </div>
       <ul class="ticks">
         <li><svg><use href="#i-check"/></svg><span data-i18n="tick0">Zero ads</span></li>
-        <li><svg><use href="#i-check"/></svg><span data-i18n="tick1">1,000+ websites</span></li>
+        <li><svg><use href="#i-check"/></svg><span data-i18n="tick1">Built-in ad blocker</span></li>
         <li><svg><use href="#i-check"/></svg><span data-i18n="tick2">Up to 4K · MP3 320 kbps</span></li>
         <li><svg><use href="#i-check"/></svg><span data-i18n="tick3">Open source</span></li>
       </ul>
     </div>
     <div class="phones" aria-hidden="true">
-      <div class="phone p1"><img src="assets/shot-home.webp" alt=""></div>
-      <div class="phone p2"><img src="assets/shot-downloadOptions.webp" alt=""></div>
+      <div class="phone p1"><img src="assets/shot-nowPlaying.webp" alt=""></div>
+      <div class="phone p2"><img src="assets/shot-music.webp" alt=""></div>
       <div class="qr"><img src="assets/qr.svg" alt=""><span><b data-i18n="qr_t">On a computer?</b><span data-i18n="qr_b">Scan with your phone to open this page there.</span></span></div>
     </div>
   </div>
@@ -263,8 +265,8 @@ footer p{margin:0;max-width:44em}
 <section id="features">
   <div class="wrap">
     <p class="kicker" data-i18n="f_kicker">Everything you need</p>
-    <h2 data-i18n="f_title">One app for every video you want to keep</h2>
-    <p class="sub" data-i18n="f_sub">Vidora finds the video, lets you pick the quality, and saves it to your Gallery or music player — fast.</p>
+    <h2 data-i18n="f_title">One app to browse, watch and listen</h2>
+    <p class="sub" data-i18n="f_sub">Browse without ads, play your files, and save videos and music you have permission to keep.</p>
     <div class="grid">
       <div class="card"><div class="ic"><svg><use href="#i-search"/></svg></div><h3 data-i18n="f1_t">Search or paste a link</h3><p data-i18n="f1_p">Search videos inside the app, paste a link, or tap Share → Vidora in any app.</p></div>
       <div class="card"><div class="ic"><svg><use href="#i-globe"/></svg></div><h3 data-i18n="f2_t">Browser with tabs</h3><p data-i18n="f2_p">Open several sites in tabs, save bookmarks and find pages in your history. Play the video, tap Download — Vidora finds the real file and names it after the video.</p></div>
@@ -295,13 +297,9 @@ footer p{margin:0;max-width:44em}
     <h2 data-i18n="g_title">Simple, clean and fast</h2>
     <div class="strip">
       <figure><div class="phone"><img loading="lazy" src="assets/shot-welcome.webp" alt="Welcome"></div><figcaption data-i18n="g6">No ads, checked for viruses</figcaption></figure>
-      <figure><div class="phone"><img loading="lazy" src="assets/shot-home.webp" alt="Home screen"></div><figcaption data-i18n="g1">Home & search</figcaption></figure>
-      <figure><div class="phone"><img loading="lazy" src="assets/shot-downloadOptions.webp" alt="Quality options"></div><figcaption data-i18n="g2">Pick MP4 or MP3</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-nowPlaying.webp" alt="Now playing"></div><figcaption data-i18n="g9">Music player</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-music.webp" alt="Music"></div><figcaption data-i18n="g8">All your songs</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-downloads.webp" alt="Downloads"></div><figcaption data-i18n="g3">Your downloads</figcaption></figure>
-      <figure><div class="phone"><img loading="lazy" src="assets/shot-homeWithCopiedLink.webp" alt="Copied link"></div><figcaption data-i18n="g4">Copied links</figcaption></figure>
-      <figure><div class="phone"><img loading="lazy" src="assets/shot-browser.webp" alt="Browser"></div><figcaption data-i18n="g10">Tabs, bookmarks, history</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-storage.webp" alt="Storage"></div><figcaption data-i18n="g11">Storage and clean-up</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-applock.webp" alt="App lock"></div><figcaption data-i18n="g12">PIN or fingerprint lock</figcaption></figure>
       <figure><div class="phone"><img loading="lazy" src="assets/shot-settings.webp" alt="Settings"></div><figcaption data-i18n="g5">Settings</figcaption></figure>
@@ -350,9 +348,9 @@ footer p{margin:0;max-width:44em}
     <p class="kicker" data-i18n="q_kicker">Questions</p>
     <h2 data-i18n="q_title">Frequently asked questions</h2>
     <details><summary data-i18n="q1">Is Vidora free?</summary><p data-i18n="a1">Yes. Completely free, with no account, no subscription and no ads inside the app.</p></details>
-    <details><summary data-i18n="q2">Why isn't it on Google Play?</summary><p data-i18n="a2">Google Play does not allow apps that download videos from sites like YouTube, so Vidora — like other video downloaders — is installed from its own website.</p></details>
+    <details><summary data-i18n="q2">Why isn't it on Google Play?</summary><p data-i18n="a2">Vidora is installed from its own website for now. Google Play does not allow all of its download features, so a separate edition for Google Play is being prepared.</p></details>
     <details><summary data-i18n="q3">Which file should I download?</summary><p data-i18n="a3">The main Download button (64-bit) works on almost every phone made since 2017. If it says “App not installed”, try the 32-bit version.</p></details>
-    <details><summary data-i18n="q4">Which websites work?</summary><p data-i18n="a4">YouTube, Facebook, Instagram, TikTok, X, Vimeo, Dailymotion, SoundCloud and over 1,000 more. On other sites, use the built-in browser: play the video, then tap Download. Some sites need you to sign in first, in Vidora's browser.</p></details>
+    <details><summary data-i18n="q4">Which websites work?</summary><p data-i18n="a4">Vidora works with many supported sites. Paste a link, or open the site in the built-in browser, play the video and tap Download. If a site does not allow downloading, please respect its terms.</p></details>
     <details><summary data-i18n="q5">Where are my files saved?</summary><p data-i18n="a5">Videos go to Movies/Vidora and music to Music/Vidora, so they also show in your Gallery and music player.</p></details>
     <details><summary data-i18n="q6">How do I update?</summary><p data-i18n="a6">Vidora shows a message when a new version is available. Tap Update, then install — your downloads stay.</p></details>
     <details><summary data-i18n="q7">Can I download anything I want?</summary><p data-i18n="a7">Please download only videos you own, videos that are free to share, or videos you have permission to save. Some websites do not allow downloading in their terms.</p></details>
@@ -362,7 +360,7 @@ footer p{margin:0;max-width:44em}
 <section style="padding-top:0">
   <div class="wrap">
     <div class="final">
-      <h2 data-i18n="c_title">Ready to save your favourite videos?</h2>
+      <h2 data-i18n="c_title">Ready to try Vidora?</h2>
       <p data-i18n="c_sub">Free · No account · Android 7 and newer</p>
       <a class="btn dl" href="#" data-abi="arm64"><svg><use href="#i-down"/></svg><span data-i18n="hero_btn">Download for Android</span></a>
     </div>
@@ -373,7 +371,7 @@ footer p{margin:0;max-width:44em}
 <footer>
   <div class="wrap">
     <a class="brand" href="#top" style="color:var(--ink)"><img src="assets/icon.svg" alt="">Vidora</a>
-    <p data-i18n="foot">© 2026 Vidora. Open source. Vidora is not affiliated with YouTube, Google, Meta, TikTok or any other website it works with. Please respect copyright.</p>
+    <p data-i18n="foot">© 2026 Vidora. Open source. Vidora is independent and is not affiliated with any website or company. Please respect copyright.</p>
     <p><a href="privacy.html" data-i18n="foot_privacy">Privacy policy</a> · <span data-i18n="foot_mirror">Also at</span> <a href="https://vidora-app.pages.dev/">vidora-app.pages.dev</a> · <a href="https://fadi-ina.github.io/vidora-android/">fadi-ina.github.io/vidora-android</a></p>
   </div>
 </footer>
@@ -395,7 +393,7 @@ footer p{margin:0;max-width:44em}
 
   var AR = {
     hero_pill: "مجاني لأندرويد · بدون إعلانات · الإصدار",
-    hero_lead: "ابحث، أو الصق رابطاً، أو تصفّح أي موقع — ثم احفظ الفيديو بصيغة MP4 بالجودة التي تريدها، أو كموسيقى MP3. بدون إعلانات، وبدون حساب، وبدون تتبّع. بالعربية والإنجليزية.",
+    hero_lead: "متصفح بمانع إعلانات، ومشغّل موسيقى وفيديو، وأداة تنزيل من المواقع المدعومة. بدون إعلانات، وبدون حساب، وبدون تتبّع. بالعربية والإنجليزية.",
     tick0: "صفر إعلانات",
     na_kicker: "وعدنا", na_title: "بدون إعلانات. أبداً.",
     na_sub: "معظم تطبيقات تحميل الفيديو المجانية مليئة بالنوافذ المنبثقة وأزرار التحميل المزيفة وأدوات التتبّع. Vidora خالٍ من كل ذلك — بل ويحجب الإعلانات في المواقع التي تزورها.",
@@ -408,12 +406,12 @@ footer p{margin:0;max-width:44em}
     f12_t: "تحديثات داخل التطبيق", f12_p: "يتحقق التطبيق يومياً. عند صدور إصدار جديد يعرض ما الجديد ويحدّث نفسه — يُنزَّل من 3 خوادم ويُفحص قبل التثبيت.",
     sc_title: "نتائج فحص الفيروسات", sc_loading: "جارٍ تحميل نتائج الفحص…",
     nav_features: "المزايا", nav_install: "طريقة التثبيت", nav_safety: "الأمان", nav_faq: "الأسئلة", nav_download: "تحميل",
-    hero_t1: "احفظ أي فيديو.", hero_t2: "وشاهده متى شئت.",
+    hero_t1: "تصفّح وشغّل واحفظ.", hero_t2: "كلها في تطبيق واحد.",
     hero_btn: "تحميل لأندرويد", hero_alt: "هاتف قديم؟", hero_alt_link: "حمّل نسخة 32-بت",
-    tick1: "أكثر من 1000 موقع", tick2: "حتى 4K · MP3 بجودة 320", tick3: "مفتوح المصدر",
+    tick1: "مانع إعلانات مدمج", tick2: "حتى 4K · MP3 بجودة 320", tick3: "مفتوح المصدر",
     qr_t: "على الكمبيوتر؟", qr_b: "امسح الرمز بهاتفك لفتح هذه الصفحة عليه.",
-    f_kicker: "كل ما تحتاجه", f_title: "تطبيق واحد لكل فيديو تريد الاحتفاظ به",
-    f_sub: "يجد Vidora الفيديو، ويتيح لك اختيار الجودة، ويحفظه في المعرض أو مشغّل الموسيقى — بسرعة.",
+    f_kicker: "كل ما تحتاجه", f_title: "تطبيق واحد للتصفّح والمشاهدة والاستماع",
+    f_sub: "تصفّح بلا إعلانات، وشغّل ملفاتك، واحفظ الفيديوهات والموسيقى التي لديك إذن بحفظها.",
     f1_t: "ابحث أو الصق رابطاً", f1_p: "ابحث عن الفيديوهات داخل التطبيق، أو الصق رابطاً، أو اضغط مشاركة ← Vidora من أي تطبيق.",
     f2_t: "متصفح بعلامات تبويب", f2_p: "افتح عدة مواقع في علامات تبويب، واحفظ الإشارات المرجعية، واعثر على الصفحات في السجل. شغّل الفيديو واضغط تنزيل — يجد Vidora الملف الحقيقي ويسمّيه باسم الفيديو.",
     f3_t: "MP4 بأي جودة", f3_p: "من 144p حتى 4K، مع عرض حجم الملف قبل التحميل. أزرار الجودة تظهر فوراً.",
@@ -444,15 +442,15 @@ footer p{margin:0;max-width:44em}
     t_l3: "يُعلمك التطبيق عند صدور إصدار جديد، ويُثبَّت التحديث فوق القديم.",
     q_kicker: "أسئلة", q_title: "الأسئلة الشائعة",
     q1: "هل Vidora مجاني؟", a1: "نعم. مجاني بالكامل، بدون حساب، وبدون اشتراك، وبدون إعلانات داخل التطبيق.",
-    q2: "لماذا ليس على Google Play؟", a2: "لا يسمح Google Play بالتطبيقات التي تحمّل الفيديوهات من مواقع مثل يوتيوب، لذلك يُثبَّت Vidora — مثل تطبيقات التحميل الأخرى — من موقعه الخاص.",
+    q2: "لماذا ليس على Google Play؟", a2: "يُثبَّت Vidora حالياً من موقعه الخاص. لا يسمح Google Play بكل مزايا التنزيل فيه، لذلك نجهّز نسخة منفصلة لـ Google Play.",
     q3: "أي ملف أحمّل؟", a3: "زر التحميل الرئيسي (64-بت) يعمل على أغلب الهواتف المصنوعة منذ 2017. إذا ظهرت رسالة «لم يتم تثبيت التطبيق»، جرّب نسخة 32-بت.",
-    q4: "ما المواقع المدعومة؟", a4: "يوتيوب وفيسبوك وإنستغرام وتيك توك وX وVimeo وDailymotion وSoundCloud وأكثر من 1000 موقع آخر. في المواقع الأخرى استخدم المتصفح المدمج: شغّل الفيديو ثم اضغط تحميل. بعض المواقع تتطلّب تسجيل الدخول أولاً في متصفح Vidora.",
+    q4: "ما المواقع المدعومة؟", a4: "يعمل Vidora مع مواقع كثيرة مدعومة. الصق الرابط، أو افتح الموقع في المتصفح المدمج وشغّل الفيديو ثم اضغط تنزيل. إذا كان الموقع لا يسمح بالتنزيل، يرجى احترام شروطه.",
     q5: "أين تُحفظ ملفاتي؟", a5: "تُحفظ الفيديوهات في Movies/Vidora والموسيقى في Music/Vidora، فتظهر أيضاً في المعرض ومشغّل الموسيقى.",
     q6: "كيف أحدّث التطبيق؟", a6: "يعرض Vidora رسالة عند توفر إصدار جديد. اضغط تحديث ثم ثبّت — وتبقى تنزيلاتك كما هي.",
     q7: "هل يمكنني تحميل أي شيء؟", a7: "يرجى تحميل الفيديوهات التي تملكها، أو المتاحة للمشاركة، أو التي لديك إذن بحفظها فقط. بعض المواقع لا تسمح بالتحميل في شروطها.",
-    c_title: "جاهز لحفظ فيديوهاتك المفضّلة؟", c_sub: "مجاني · بدون حساب · أندرويد 7 فما فوق",
+    c_title: "جاهز لتجربة Vidora؟", c_sub: "مجاني · بدون حساب · أندرويد 7 فما فوق",
     foot_mirror: "متوفر أيضاً على", foot_privacy: "سياسة الخصوصية",
-    foot: "© 2026 Vidora. مفتوح المصدر. Vidora غير تابع ليوتيوب أو Google أو Meta أو تيك توك أو أي موقع آخر يعمل معه. يرجى احترام حقوق النشر."
+    foot: "© 2026 Vidora. مفتوح المصدر. Vidora تطبيق مستقل وغير تابع لأي موقع أو شركة. يرجى احترام حقوق النشر."
   };
   var EN = {};
   document.querySelectorAll('[data-i18n]').forEach(function (el) { EN[el.getAttribute('data-i18n')] = el.textContent; });
