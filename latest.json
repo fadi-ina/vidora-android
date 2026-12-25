@@ -1,58 +1,64 @@
 {
-  "versionCode": 16,
-  "versionName": "1.12.0",
+  "versionCode": 18,
+  "versionName": "1.13.0",
   "page": "https://fadi-ina.github.io/vidora-android/",
   "notes": [
-    "Vidora's new home: dev.pages.vidora_app — your data moves over automatically",
-    "Checks for updates every time you open it",
-    "Browser top bar always visible; one-line buttons on large fonts"
+    "Folders and sorting in Downloads",
+    "Every download shows its picture, even offline",
+    "Private browser tabs",
+    "Back up and restore everything, locked with a password",
+    "Light or dark look and 4 accent colours",
+    "Quick share to WhatsApp and Telegram, recent searches, swipe the mini player"
   ],
   "notes_ar": [
-    "منزل Vidora الجديد: dev.pages.vidora_app — تنتقل بياناتك تلقائياً",
-    "يبحث عن التحديثات في كل مرة تفتحه",
-    "شريط المتصفح ظاهر دائماً، وأزرار بسطر واحد مع الخطوط الكبيرة"
+    "مجلدات وترتيب في التنزيلات",
+    "صورة لكل تنزيل حتى بدون إنترنت",
+    "علامات تبويب خاصة في المتصفح",
+    "نسخ احتياطي واستعادة لكل شيء بكلمة مرور",
+    "مظهر فاتح أو داكن و4 ألوان تمييز",
+    "مشاركة سريعة إلى واتساب وتيليجرام، وعمليات البحث الأخيرة، وسحب المشغّل المصغّر"
   ],
   "apk": {
-    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.12.0-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.12.0-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.13.0-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.13.0-armeabi-v7a.apk"
   },
   "sha256": {
-    "arm64-v8a": "fb7d0af67f1c2bb8c5ccf336d07ce251951c69c247856129095606d719d71724",
-    "armeabi-v7a": "3508a1fdcb5a218b30193555c518c1137395f75f1b81b66d39852a8ad6097ee3"
+    "arm64-v8a": "00cab564fd4d32dd63ff1f30960a13430add38f4d092872d17efef6177a3de6d",
+    "armeabi-v7a": "08fa48053f7d321929b0c46169600134fd12e2eb414a4b64a546be74179a8258"
   },
   "size": {
-    "arm64-v8a": 61441738,
-    "armeabi-v7a": 54348804
+    "arm64-v8a": 61514471,
+    "armeabi-v7a": 54421541
   },
   "mirrors": {
     "arm64-v8a": [
       {
         "parts": [
-          "https://vidora-app.pages.dev/apk-parts/1.12.0/arm64-v8a.part0",
-          "https://vidora-app.pages.dev/apk-parts/1.12.0/arm64-v8a.part1",
-          "https://vidora-app.pages.dev/apk-parts/1.12.0/arm64-v8a.part2"
+          "https://vidora-app.pages.dev/apk-parts/1.13.0/arm64-v8a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.13.0/arm64-v8a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.13.0/arm64-v8a.part2"
         ]
       },
       {
-        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.12.0-arm64-v8a.apk"
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.13.0-arm64-v8a.apk"
       },
       {
-        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.12.0-arm64-v8a.apk"
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.13.0-arm64-v8a.apk"
       }
     ],
     "armeabi-v7a": [
       {
         "parts": [
-          "https://vidora-app.pages.dev/apk-parts/1.12.0/armeabi-v7a.part0",
-          "https://vidora-app.pages.dev/apk-parts/1.12.0/armeabi-v7a.part1",
-          "https://vidora-app.pages.dev/apk-parts/1.12.0/armeabi-v7a.part2"
+          "https://vidora-app.pages.dev/apk-parts/1.13.0/armeabi-v7a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.13.0/armeabi-v7a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.13.0/armeabi-v7a.part2"
         ]
       },
       {
-        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.12.0-armeabi-v7a.apk"
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.13.0-armeabi-v7a.apk"
       },
       {
-        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.12.0-armeabi-v7a.apk"
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.13.0-armeabi-v7a.apk"
       }
     ]
   },
