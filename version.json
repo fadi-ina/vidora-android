@@ -48,6 +48,6 @@
       }
     ]
   },
-  "required": true,
+  "required": false,
   "ping": "https://vidora-count.vidora-app.workers.dev/ping"
 }
