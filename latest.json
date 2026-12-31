@@ -1,54 +1,53 @@
 {
-  "versionCode": 23,
-  "versionName": "1.15.0",
+  "versionCode": 24,
+  "versionName": "1.15.1",
   "page": "https://fadi-ina.github.io/vidora-android/",
   "notes": [],
   "notes_ar": [],
   "apk": {
-    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.0-arm64-v8a.apk",
-    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.0-armeabi-v7a.apk"
+    "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.1-arm64-v8a.apk",
+    "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.1-armeabi-v7a.apk"
   },
   "sha256": {
-    "arm64-v8a": "ce679f15b88e78dd483b098692d567cc10a5a5a657029a9d49b0ac74635ea5d3",
-    "armeabi-v7a": "10f96b0c579038a53034e6ac9a45a279023741fc508b2c75d78a00efa2d6656a"
+    "arm64-v8a": "28bd95d9b8c8b4a5b4d5d93a298e6f69df8ac6b11ce41421d42316d3f3920f30",
+    "armeabi-v7a": "a019b846b57f8d173ef57fb67408ab95c552b1a5b883dc334d94c30c62210732"
   },
   "size": {
-    "arm64-v8a": 63338967,
-    "armeabi-v7a": 54917468
+    "arm64-v8a": 63344183,
+    "armeabi-v7a": 54922680
   },
   "mirrors": {
     "arm64-v8a": [
       {
         "parts": [
-          "https://vidora-app.pages.dev/apk-parts/1.15.0/arm64-v8a.part0",
-          "https://vidora-app.pages.dev/apk-parts/1.15.0/arm64-v8a.part1",
-          "https://vidora-app.pages.dev/apk-parts/1.15.0/arm64-v8a.part2",
-          "https://vidora-app.pages.dev/apk-parts/1.15.0/arm64-v8a.part3"
+          "https://vidora-app.pages.dev/apk-parts/1.15.1/arm64-v8a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.15.1/arm64-v8a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.15.1/arm64-v8a.part2",
+          "https://vidora-app.pages.dev/apk-parts/1.15.1/arm64-v8a.part3"
         ]
       },
       {
-        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.15.0-arm64-v8a.apk"
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.15.1-arm64-v8a.apk"
       },
       {
-        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.0-arm64-v8a.apk"
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.1-arm64-v8a.apk"
       }
     ],
     "armeabi-v7a": [
       {
         "parts": [
-          "https://vidora-app.pages.dev/apk-parts/1.15.0/armeabi-v7a.part0",
-          "https://vidora-app.pages.dev/apk-parts/1.15.0/armeabi-v7a.part1",
-          "https://vidora-app.pages.dev/apk-parts/1.15.0/armeabi-v7a.part2"
+          "https://vidora-app.pages.dev/apk-parts/1.15.1/armeabi-v7a.part0",
+          "https://vidora-app.pages.dev/apk-parts/1.15.1/armeabi-v7a.part1",
+          "https://vidora-app.pages.dev/apk-parts/1.15.1/armeabi-v7a.part2"
         ]
       },
       {
-        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.15.0-armeabi-v7a.apk"
+        "url": "https://fadi-ina.github.io/vidora-android/apk/Vidora-1.15.1-armeabi-v7a.apk"
       },
       {
-        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.0-armeabi-v7a.apk"
+        "url": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.1-armeabi-v7a.apk"
       }
     ]
   },
-  "required": false,
   "ping": "https://vidora-count.vidora-app.workers.dev/ping"
 }
