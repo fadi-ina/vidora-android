@@ -2,14 +2,8 @@
   "versionCode": 15,
   "versionName": "1.11.9",
   "page": "https://fadi-ina.github.io/vidora-android/",
-  "notes": [
-    "Vidora is moving to a new app so it can keep getting updates",
-    "Install it in one tap — your downloads, PIN, private files and playlists move with you"
-  ],
-  "notes_ar": [
-    "ينتقل Vidora إلى تطبيق جديد ليستمر وصول التحديثات",
-    "ثبّته بضغطة واحدة — وستنتقل معك تنزيلاتك ورمزك السري وملفاتك الخاصة وقوائم التشغيل"
-  ],
+  "notes": [],
+  "notes_ar": [],
   "apk": {
     "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.9-arm64-v8a.apk",
     "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.11.9-armeabi-v7a.apk"

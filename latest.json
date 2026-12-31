@@ -2,26 +2,8 @@
   "versionCode": 23,
   "versionName": "1.15.0",
   "page": "https://fadi-ina.github.io/vidora-android/",
-  "notes": [
-    "Automatic subtitles, play on your TV, send files to a phone nearby, Study mode and an equalizer",
-    "A new look: clear glass panels, new icons and smooth motion",
-    "Settings in five short sections, and swipe between your videos, music and folders",
-    "The browser finds more videos, also in players from other sites",
-    "Browser music plays on when you leave Vidora, and a video can float in a small window",
-    "A file with the same name? Vidora asks and suggests a new name",
-    "Add files from inside the private folder, or hide videos from the gallery",
-    "Cancelling a download now stops everything at once"
-  ],
-  "notes_ar": [
-    "كتابة الكلام تلقائياً، والتشغيل على التلفاز، والإرسال إلى هاتف قريب، ووضع الدراسة، والمعادل الصوتي",
-    "مظهر جديد: ألواح زجاجية واضحة وأيقونات جديدة وحركة سلسة",
-    "الإعدادات في خمسة أقسام قصيرة، والتمرير بين الفيديوهات والموسيقى والمجلدات",
-    "المتصفح يجد فيديوهات أكثر، حتى في مشغّلات من مواقع أخرى",
-    "تستمر موسيقى المتصفح عند الخروج من Vidora، ويمكن للفيديو أن يطفو في نافذة صغيرة",
-    "ملف بالاسم نفسه؟ يسألك Vidora ويقترح اسماً جديداً",
-    "أضف الملفات من داخل المجلد الخاص، أو أخفِ الفيديوهات من المعرض",
-    "إلغاء التنزيل يوقف الآن كل شيء فوراً"
-  ],
+  "notes": [],
+  "notes_ar": [],
   "apk": {
     "arm64-v8a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.0-arm64-v8a.apk",
     "armeabi-v7a": "https://github.com/fadi-ina/vidora-android/raw/main/apk/Vidora-1.15.0-armeabi-v7a.apk"
